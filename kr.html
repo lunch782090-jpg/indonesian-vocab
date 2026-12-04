@@ -135,6 +135,7 @@
   </select>
   <button class="btn btn-primary" onclick="openQuiz()">📝 測驗模式</button>
   <button class="btn btn-ghost" onclick="speakAll()">🔊 全部播放</button>
+  <button class="btn btn-primary" onclick="openNum()">🔢 數字學習</button>
 </div>
 
 <div class="cat-tabs" id="catTabs">
@@ -151,6 +152,26 @@
   <button class="cat-tab" onclick="filterCat('交通',this)">交通出行</button>
   <button class="cat-tab" onclick="filterCat('教育',this)">教育學習</button>
   <button class="cat-tab" onclick="filterCat('商業',this)">商業金融</button>
+  <button class="cat-tab" onclick="filterCat('蔬果農產',this)">蔬果農產</button>
+  <button class="cat-tab" onclick="filterCat('動物',this)">動物</button>
+  <button class="cat-tab" onclick="filterCat('服飾',this)">服飾</button>
+  <button class="cat-tab" onclick="filterCat('顏色形狀',this)">顏色形狀</button>
+  <button class="cat-tab" onclick="filterCat('方位數量',this)">方位數量</button>
+  <button class="cat-tab" onclick="filterCat('數字',this)">數字</button>
+  <button class="cat-tab" onclick="filterCat('職業身分',this)">職業身分</button>
+  <button class="cat-tab" onclick="filterCat('國家地名',this)">國家地名</button>
+  <button class="cat-tab" onclick="filterCat('運動',this)">運動</button>
+  <button class="cat-tab" onclick="filterCat('旅遊',this)">旅遊</button>
+  <button class="cat-tab" onclick="filterCat('購物',this)">購物</button>
+  <button class="cat-tab" onclick="filterCat('娛樂',this)">娛樂</button>
+  <button class="cat-tab" onclick="filterCat('家電科技',this)">家電科技</button>
+  <button class="cat-tab" onclick="filterCat('網路媒體',this)">網路媒體</button>
+  <button class="cat-tab" onclick="filterCat('料理烹飪',this)">料理烹飪</button>
+  <button class="cat-tab" onclick="filterCat('節慶文化',this)">節慶文化</button>
+  <button class="cat-tab" onclick="filterCat('擬聲擬態',this)">擬聲擬態</button>
+  <button class="cat-tab" onclick="filterCat('學科專業',this)">學科專業</button>
+  <button class="cat-tab" onclick="filterCat('健康',this)">健康</button>
+  <button class="cat-tab" onclick="filterCat('社會',this)">社會</button>
 </div>
 
 <div class="main">
@@ -166,6 +187,70 @@
 <div class="pagination" id="pagination"></div>
 
 <!-- QUIZ -->
+
+<div class="quiz-overlay" id="numOverlay" onclick="if(event.target===this)closeNum()">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(560px,94vw);max-height:90vh;overflow-y:auto;padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <b style="font-size:1.1rem;color:var(--accent)">🔢 韓語數字學習</b>
+      <button class="btn btn-ghost" onclick="closeNum()">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="cat-tab active" onclick="numTab('conv',this)">數字轉換</button>
+      <button class="cat-tab" onclick="numTab('sino',this)">漢字數詞</button>
+      <button class="cat-tab" onclick="numTab('native',this)">固有數詞</button>
+      <button class="cat-tab" onclick="numTab('prac',this)">練習</button>
+    </div>
+    <div id="numBody"></div>
+  </div>
+</div>
+<script>
+const SINO=['영','일','이','삼','사','오','육','칠','팔','구'];
+const NAT=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉'];
+const NATT=['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'];
+const NATC=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'];
+const NATTC=['','열','스무','서른','마흔','쉰','예순','일흔','여든','아흔'];
+function sino4(n){let r='';[[1000,'천'],[100,'백'],[10,'십']].forEach(([u,c])=>{const d=Math.floor(n/u)%10;if(d)r+=(d>1?SINO[d]:'')+c;});const o=n%10;if(o)r+=SINO[o];return r;}
+function toSino(n){if(n===0)return '영';let r='';const eok=Math.floor(n/1e8),man=Math.floor(n/1e4)%1e4,rest=n%1e4;if(eok)r+=sino4(eok)+'억';if(man)r+=(man===1?'':sino4(man))+'만';if(rest)r+=sino4(rest);return r;}
+function toNative(n,counter){if(n<1||n>99)return '（固有數詞只用 1–99）';const t=Math.floor(n/10),o=n%10;return (counter?NATTC:NATT)[t]+(counter?NATC:NAT)[o];}
+const SINO_TABLE=[[0,'영'],[1,'일'],[2,'이'],[3,'삼'],[4,'사'],[5,'오'],[6,'육'],[7,'칠'],[8,'팔'],[9,'구'],[10,'십'],[100,'백'],[1000,'천'],[10000,'만'],[100000000,'억']];
+const COUNTERS=[['개','個（物品）','固有'],['명','位（人）','固有'],['살','歲（年齡）','固有'],['마리','隻（動物）','固有'],['권','本（書）','固有'],['잔','杯','固有'],['병','瓶','固有'],['시','點（時間）','固有'],['분','分鐘','漢字'],['년','年','漢字'],['월','月','漢字'],['일','日','漢字'],['원','元（韓圜）','漢字'],['층','樓層','漢字'],['번','號、次','漢字']];
+let numMode='conv',pracAns='',pracQ='';
+function openNum(){document.getElementById('numOverlay').classList.add('show');numTab('conv',document.querySelector('#numOverlay .cat-tab'));}
+function closeNum(){document.getElementById('numOverlay').classList.remove('show');}
+function numTab(m,el){numMode=m;document.querySelectorAll('#numOverlay .cat-tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');renderNum();}
+function spk(t){speakWord(t);}
+function numRow(a,b,c){return `<div style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--border)"><span style="min-width:44px;color:var(--muted)">${a}</span><span style="flex:1;font-size:1.15rem;font-weight:600">${b}</span><span style="color:var(--muted);font-size:0.8rem">${c||''}</span><button class="btn btn-ghost" style="padding:4px 10px" onclick="spk('${b.replace(/'/g,"")}')">▶</button></div>`;}
+function renderNum(){
+  const b=document.getElementById('numBody');
+  if(numMode==='conv'){
+    b.innerHTML=`<input id="numIn" type="number" inputmode="numeric" min="0" max="999999999" placeholder="輸入數字，例如 2026" oninput="convNum()" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-size:1.1rem;outline:none"><div id="convOut" style="margin-top:14px;color:var(--muted)">輸入 0–999,999,999，顯示漢字數詞；1–99 同時顯示固有數詞。</div>`;
+  }else if(numMode==='sino'){
+    b.innerHTML='<div style="color:var(--muted);font-size:0.85rem;margin-bottom:6px">用於：電話、日期、金額、分鐘、樓層</div>'+SINO_TABLE.map(([n,k])=>numRow(n.toLocaleString(),k)).join('')+'<div style="margin-top:12px;color:var(--muted);font-size:0.85rem">例：2026 → '+toSino(2026)+'｜10,000 → 만（1 不唸）</div>';
+  }else if(numMode==='native'){
+    let h='<div style="color:var(--muted);font-size:0.85rem;margin-bottom:6px">用於：個數、歲數、幾點。接量詞時 1→한、2→두、3→세、4→네、20→스무</div>';
+    for(let i=1;i<=10;i++)h+=numRow(i,NAT[i]||'열',i<=4?'＋量詞：'+NATC[i]:'');
+    for(let i=2;i<=9;i++)h+=numRow(i*10,NATT[i],i===2?'＋量詞：스무':'');
+    h+='<div style="margin:14px 0 4px;font-weight:600">常用量詞</div>'+COUNTERS.map(([c,z,t])=>numRow(c,c,z+'・'+t)).join('');
+    b.innerHTML=h;
+  }else{newPrac();}
+}
+function convNum(){
+  const v=document.getElementById('numIn').value;const n=parseInt(v,10);const o=document.getElementById('convOut');
+  if(isNaN(n)||n<0||n>999999999){o.textContent='請輸入 0–999,999,999';return;}
+  const s=toSino(n);
+  let h=`<div style="font-size:0.8rem">漢字數詞</div>`+numRow('',s,'');
+  if(n>=1&&n<=99)h+=`<div style="font-size:0.8rem;margin-top:10px">固有數詞</div>`+numRow('',toNative(n,false),'')+`<div style="font-size:0.8rem;margin-top:10px">固有數詞（接量詞）</div>`+numRow('',toNative(n,true),'');
+  o.innerHTML=h;
+}
+function newPrac(){
+  const kind=Math.random()<0.5?'sino':'native';
+  const n=kind==='native'?1+Math.floor(Math.random()*99):1+Math.floor(Math.random()*(Math.random()<0.5?999:99999));
+  pracAns=kind==='native'?toNative(n,false):toSino(n);
+  pracQ=n.toLocaleString();
+  document.getElementById('numBody').innerHTML=`<div style="text-align:center;padding:10px 0"><div style="font-size:0.8rem;color:var(--muted)">${kind==='native'?'固有數詞':'漢字數詞'}</div><div style="font-size:2.6rem;font-weight:700;margin:8px 0">${pracQ}</div><div id="pracAns" style="min-height:2.4rem;font-size:1.5rem;color:var(--accent)"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="document.getElementById('pracAns').textContent=pracAns;spk(pracAns)">顯示答案＋發音</button><button class="btn btn-primary" onclick="newPrac()">下一題</button></div></div>`;
+}
+</script>
+
 <div class="quiz-overlay" id="quizOverlay">
   <div class="quiz-card" id="quizQuestion">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -1943,6 +2028,517 @@ const extWords = [
   {word:"결정",pos:"n.",zh:"決定",cat:"工作",rank:2},
   {word:"접근 방식",pos:"n.",zh:"方法",cat:"工作",rank:2},
 ];
+
+// Japanese-style category words (compact: word|zh|pos; pos: v/a/d or full)
+const COMPACT = `
+#蔬果農產
+배추|白菜
+양배추|高麗菜
+무|蘿蔔
+당근|紅蘿蔔
+감자|馬鈴薯
+고구마|地瓜
+토마토|番茄
+오이|小黃瓜
+가지|茄子
+호박|南瓜
+양파|洋蔥
+마늘|大蒜
+대파|大蔥
+쪽파|細香蔥
+생강|薑
+고추|辣椒
+파프리카|甜椒
+시금치|菠菜
+상추|萵苣
+깻잎|紫蘇葉
+부추|韭菜
+콩나물|豆芽菜
+버섯|菇類
+옥수수|玉米
+브로콜리|花椰菜
+연근|蓮藕
+죽순|竹筍
+미나리|水芹
+쑥|艾草
+사과|蘋果
+귤|橘子
+감|柿子
+포도|葡萄
+딸기|草莓
+수박|西瓜
+참외|香瓜
+복숭아|桃子
+자두|李子
+바나나|香蕉
+망고|芒果
+파인애플|鳳梨
+레몬|檸檬
+오렌지|柳橙
+석류|石榴
+대추|紅棗
+유자|柚子
+키위|奇異果
+블루베리|藍莓
+체리|櫻桃
+쌀|米
+벼|稻
+보리|大麥
+밀|小麥
+콩|豆子
+팥|紅豆
+깨|芝麻
+땅콩|花生
+농사|農事
+농부|農夫
+농장|農場
+수확|收成
+재배|栽培
+씨앗|種子
+비료|肥料
+농약|農藥
+유기농|有機
+제철|當季
+과수원|果園
+논|水田
+밭|旱田
+온실|溫室
+품종|品種
+산지|產地
+직거래|產地直送
+특산물|特產
+#動物
+개|狗
+고양이|貓
+소|牛
+돼지|豬
+닭|雞
+오리|鴨
+말|馬
+양|綿羊
+염소|山羊
+토끼|兔子
+쥐|老鼠
+호랑이|老虎
+사자|獅子
+코끼리|大象
+원숭이|猴子
+곰|熊
+늑대|狼
+여우|狐狸
+사슴|鹿
+새|鳥
+물고기|魚
+거북이|烏龜
+뱀|蛇
+개구리|青蛙
+나비|蝴蝶
+벌|蜜蜂
+개미|螞蟻
+모기|蚊子
+고래|鯨魚
+상어|鯊魚
+돌고래|海豚
+문어|章魚
+게|螃蟹
+새우|蝦子
+#服飾
+옷|衣服
+바지|褲子
+치마|裙子
+셔츠|襯衫
+외투|外套
+모자|帽子
+신발|鞋子
+양말|襪子
+장갑|手套
+안경|眼鏡
+가방|包包
+지갑|錢包
+시계|手錶、時鐘
+반지|戒指
+목걸이|項鍊
+우산|雨傘
+넥타이|領帶
+청바지|牛仔褲
+운동화|運動鞋
+마스크|口罩
+#顏色形狀
+빨간색|紅色
+파란색|藍色
+노란색|黃色
+초록색|綠色
+흰색|白色
+검은색|黑色
+보라색|紫色
+분홍색|粉紅色
+회색|灰色
+갈색|棕色
+주황색|橘色
+동그라미|圓形
+네모|四方形
+세모|三角形
+둥글다|圓的|a
+뾰족하다|尖的|a
+#方位數量
+위|上面
+아래|下面
+앞|前面
+뒤|後面
+옆|旁邊
+안|裡面
+밖|外面
+왼쪽|左邊
+오른쪽|右邊
+가운데|中間
+사이|之間
+동쪽|東方
+서쪽|西方
+남쪽|南方
+북쪽|北方
+전부|全部|d
+각각|各自|d
+반|一半
+배수|倍數
+#數字
+하나|一（固有數詞）|num.
+둘|二（固有數詞）|num.
+셋|三（固有數詞）|num.
+넷|四（固有數詞）|num.
+다섯|五（固有數詞）|num.
+여섯|六（固有數詞）|num.
+일곱|七（固有數詞）|num.
+여덟|八（固有數詞）|num.
+아홉|九（固有數詞）|num.
+열|十（固有數詞）|num.
+스물|二十（固有數詞）|num.
+서른|三十（固有數詞）|num.
+마흔|四十（固有數詞）|num.
+쉰|五十（固有數詞）|num.
+영|零（漢字數詞）|num.
+일|一（漢字數詞）|num.
+이|二（漢字數詞）|num.
+삼|三（漢字數詞）|num.
+사|四（漢字數詞）|num.
+오|五（漢字數詞）|num.
+육|六（漢字數詞）|num.
+칠|七（漢字數詞）|num.
+팔|八（漢字數詞）|num.
+구|九（漢字數詞）|num.
+십|十（漢字數詞）|num.
+백|百|num.
+천|千|num.
+만|萬|num.
+억|億|num.
+#職業身分
+의사|醫生
+간호사|護理師
+선생님|老師
+학생|學生
+경찰|警察
+소방관|消防員
+요리사|廚師
+기자|記者
+가수|歌手
+배우|演員
+운전사|司機
+변호사|律師
+회사원|上班族
+공무원|公務員
+군인|軍人
+엔지니어|工程師
+디자이너|設計師
+프로그래머|程式設計師
+사장|老闆、社長
+직원|職員
+손님|客人
+주부|家庭主婦
+어부|漁夫
+유튜버|YouTuber
+작가|作家
+#國家地名
+한국|韓國
+대만|台灣
+일본|日本
+중국|中國
+미국|美國
+영국|英國
+프랑스|法國
+독일|德國
+말레이시아|馬來西亞
+태국|泰國
+베트남|越南
+싱가포르|新加坡
+인도네시아|印尼
+필리핀|菲律賓
+호주|澳洲
+캐나다|加拿大
+인도|印度
+러시아|俄羅斯
+서울|首爾
+부산|釜山
+제주도|濟州島
+타이베이|台北
+도쿄|東京
+쿠알라룸푸르|吉隆坡
+#運動
+축구|足球
+야구|棒球
+농구|籃球
+배구|排球
+수영|游泳
+달리기|跑步
+등산|爬山
+테니스|網球
+골프|高爾夫
+탁구|桌球
+배드민턴|羽毛球
+자전거|腳踏車
+운동|運動
+헬스|健身
+요가|瑜伽
+경기|比賽
+선수|選手
+응원|加油、應援
+#旅遊
+여권|護照
+비행기|飛機
+공항|機場
+호텔|飯店
+예약|預約
+관광|觀光
+관광객|觀光客
+지도|地圖
+짐|行李
+캐리어|行李箱
+숙소|住宿處
+비자|簽證
+환전|換匯
+면세점|免稅店
+기념품|紀念品
+일정|行程
+출발|出發
+도착|抵達
+해외|海外
+#購物
+가게|商店
+시장|市場
+마트|超市
+편의점|便利商店
+가격|價格
+할인|折扣
+계산|結帳
+영수증|收據
+카드|卡片
+현금|現金
+비싸다|貴的|a
+싸다|便宜的|a
+사다|買|v
+팔다|賣|v
+쇼핑|購物
+배달|外送
+주문|訂購
+환불|退款
+포장|包裝、外帶
+#娛樂
+콘서트|演唱會
+공연|表演
+만화|漫畫
+소설|小說
+책|書
+웹툰|網路漫畫
+아이돌|偶像
+팬|粉絲
+춤|舞蹈
+극장|劇院
+놀이공원|遊樂園
+노래방|KTV
+예능|綜藝節目
+#家電科技
+휴대폰|手機
+컴퓨터|電腦
+노트북|筆記型電腦
+텔레비전|電視
+냉장고|冰箱
+세탁기|洗衣機
+에어컨|冷氣
+선풍기|電風扇
+전자레인지|微波爐
+충전기|充電器
+카메라|相機
+로봇|機器人
+배터리|電池
+인공지능|人工智慧
+기술|技術
+#網路媒體
+인터넷|網路
+와이파이|Wi-Fi
+앱|應用程式
+검색|搜尋
+댓글|留言
+구독|訂閱
+좋아요|按讚
+영상|影片
+채널|頻道
+방송|廣播、直播
+뉴스|新聞
+신문|報紙
+광고|廣告
+메시지|訊息
+이메일|電子郵件
+사이트|網站
+비밀번호|密碼
+다운로드|下載
+업로드|上傳
+조회수|觀看次數
+편집|剪輯、編輯
+썸네일|縮圖
+촬영|拍攝
+#料理烹飪
+요리|料理
+굽다|烤|v
+끓이다|煮滾|v
+볶다|炒|v
+튀기다|炸|v
+찌다|蒸|v
+썰다|切|v
+섞다|混合|v
+맛있다|好吃|a
+맵다|辣|a
+짜다|鹹|a
+달다|甜|a
+시다|酸|a
+쓰다|苦|a
+반찬|小菜
+김치|泡菜
+비빔밥|拌飯
+불고기|烤肉
+라면|泡麵
+국|湯
+찌개|鍋物
+간장|醬油
+된장|大醬
+고추장|辣椒醬
+참기름|香油
+소금|鹽
+설탕|糖
+기름|油
+식초|醋
+레시피|食譜
+냄비|鍋子
+프라이팬|平底鍋
+칼|刀
+도마|砧板
+#節慶文化
+설날|春節
+추석|中秋節
+한복|韓服
+한글|韓文字
+전통|傳統
+명절|節日
+세배|拜年
+송편|松糕
+떡국|年糕湯
+김장|醃泡菜
+생일|生日
+결혼식|婚禮
+크리스마스|聖誕節
+축제|慶典
+문화|文化
+종교|宗教
+선물|禮物
+한옥|韓屋
+태권도|跆拳道
+#擬聲擬態|adv.
+반짝반짝|閃閃發亮
+두근두근|怦怦跳
+깜빡깜빡|眨眼、一閃一閃
+멍멍|汪汪
+야옹|喵
+꼬끼오|喔喔（雞叫）
+쿵쿵|咚咚
+졸졸|潺潺
+주룩주룩|嘩啦嘩啦（下雨）
+살금살금|躡手躡腳
+콜록콜록|咳咳
+부글부글|咕嘟咕嘟
+퐁당|撲通
+쑥쑥|茁壯成長
+쓱쓱|唰唰（擦拭）
+사각사각|沙沙
+바삭바삭|酥脆
+말랑말랑|軟Q
+울퉁불퉁|凹凸不平
+아장아장|搖搖擺擺
+뚝뚝|滴滴答答
+빙글빙글|團團轉
+터벅터벅|拖著腳步
+#學科專業
+수학|數學
+과학|科學
+물리|物理
+화학|化學
+생물|生物
+역사|歷史
+지리|地理
+경제|經濟
+법학|法學
+의학|醫學
+철학|哲學
+심리학|心理學
+문학|文學
+공학|工程學
+농학|農學
+건축|建築
+통계|統計
+환경|環境
+#健康
+병원|醫院
+약|藥
+감기|感冒
+열|發燒
+기침|咳嗽
+두통|頭痛
+아프다|痛、生病|a
+건강|健康
+치료|治療
+수술|手術
+주사|注射
+처방|處方
+증상|症狀
+알레르기|過敏
+다이어트|減肥
+약국|藥局
+진료|看診
+회복|恢復
+피곤하다|疲倦|a
+#社會
+사회|社會
+정부|政府
+정치|政治
+법|法律
+선거|選舉
+사건|事件
+사고|事故
+범죄|犯罪
+국민|國民
+세금|稅金
+복지|福利
+시민|市民
+전쟁|戰爭
+평화|和平
+안전|安全
+`;
+(function(){
+  let cat='日常生活',dp='n.';
+  const pm={v:'v.',a:'adj.',d:'adv.'};
+  for(const line of COMPACT.split('\n')){
+    const t=line.trim(); if(!t) continue;
+    if(t[0]==='#'){const[c,p]=t.slice(1).split('|');cat=c;dp=p||'n.';continue;}
+    const[word,zh,pos]=t.split('|');
+    extWords.push({word,pos:pm[pos]||pos||dp,zh,cat,rank:1});
+  }
+})();
 
 // Build allWords
 const seen = new Set();
