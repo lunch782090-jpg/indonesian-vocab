@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🇮🇩 印尼語 5000單字</title>
+<title>🇮🇩 印尼語 2000單字</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="印尼語單字">
@@ -418,7 +418,7 @@ window.addEventListener('load', function() {
     <span>Kosakata Bahasa Indonesia</span>
   </div>
   <div class="stats-bar">
-    <div class="stat"><div class="stat-n" id="totalCount">5000</div><div class="stat-l">總單字數</div></div>
+    <div class="stat"><div class="stat-n" id="totalCount">2000</div><div class="stat-l">總單字數</div></div>
     <div class="stat"><div class="stat-n" id="learnedCount">0</div><div class="stat-l">已學習</div></div>
   </div>
 </header>
@@ -448,6 +448,7 @@ window.addEventListener('load', function() {
   </select>
   <button class="btn btn-primary" onclick="openQuiz()">📝 測驗模式</button>
   <button class="btn btn-ghost" onclick="speakAll()">🔊 全部播放</button>
+  <button class="btn btn-primary" onclick="openNum()">🔢 數字學習</button>
   <button class="btn btn-ghost" onclick="diagVoice()">🎙️ 語音診斷</button>
 </div>
 
@@ -465,6 +466,26 @@ window.addEventListener('load', function() {
   <button class="cat-tab" onclick="filterCat('交通',this)">交通出行</button>
   <button class="cat-tab" onclick="filterCat('教育',this)">教育學習</button>
   <button class="cat-tab" onclick="filterCat('商業',this)">商業金融</button>
+  <button class="cat-tab" onclick="filterCat('蔬果農產',this)">蔬果農產</button>
+  <button class="cat-tab" onclick="filterCat('動物',this)">動物</button>
+  <button class="cat-tab" onclick="filterCat('服飾',this)">服飾</button>
+  <button class="cat-tab" onclick="filterCat('顏色形狀',this)">顏色形狀</button>
+  <button class="cat-tab" onclick="filterCat('方位數量',this)">方位數量</button>
+  <button class="cat-tab" onclick="filterCat('數字',this)">數字</button>
+  <button class="cat-tab" onclick="filterCat('職業身分',this)">職業身分</button>
+  <button class="cat-tab" onclick="filterCat('國家地名',this)">國家地名</button>
+  <button class="cat-tab" onclick="filterCat('運動',this)">運動</button>
+  <button class="cat-tab" onclick="filterCat('旅遊',this)">旅遊</button>
+  <button class="cat-tab" onclick="filterCat('購物',this)">購物</button>
+  <button class="cat-tab" onclick="filterCat('娛樂',this)">娛樂</button>
+  <button class="cat-tab" onclick="filterCat('家電科技',this)">家電科技</button>
+  <button class="cat-tab" onclick="filterCat('網路媒體',this)">網路媒體</button>
+  <button class="cat-tab" onclick="filterCat('料理烹飪',this)">料理烹飪</button>
+  <button class="cat-tab" onclick="filterCat('節慶文化',this)">節慶文化</button>
+  <button class="cat-tab" onclick="filterCat('擬聲擬態',this)">擬聲擬態</button>
+  <button class="cat-tab" onclick="filterCat('學科專業',this)">學科專業</button>
+  <button class="cat-tab" onclick="filterCat('健康',this)">健康</button>
+  <button class="cat-tab" onclick="filterCat('社會',this)">社會</button>
 </div>
 
 <div class="main">
@@ -479,6 +500,64 @@ window.addEventListener('load', function() {
 </div>
 
 <div class="pagination" id="pagination"></div>
+
+
+<div class="quiz-overlay" id="numOverlay" onclick="if(event.target===this)closeNum()">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(560px,94vw);max-height:90vh;overflow-y:auto;padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <b style="font-size:1.1rem;color:var(--accent)">🔢 印尼語數字學習</b>
+      <button class="btn btn-ghost" onclick="closeNum()">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="cat-tab active" onclick="numTab('conv',this)">數字轉換</button>
+      <button class="cat-tab" onclick="numTab('basic',this)">基本數字</button>
+      <button class="cat-tab" onclick="numTab('cls',this)">量詞</button>
+      <button class="cat-tab" onclick="numTab('prac',this)">練習</button>
+    </div>
+    <div id="numBody"></div>
+  </div>
+</div>
+<script>
+const NB=['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+function toID(n){
+  if(n<12)return NB[n];
+  if(n<20)return NB[n-10]+' belas';
+  if(n<100)return NB[Math.floor(n/10)]+' puluh'+(n%10?' '+NB[n%10]:'');
+  if(n<200)return 'seratus'+(n%100?' '+toID(n%100):'');
+  if(n<1000)return NB[Math.floor(n/100)]+' ratus'+(n%100?' '+toID(n%100):'');
+  if(n<2000)return 'seribu'+(n%1000?' '+toID(n%1000):'');
+  if(n<1e6)return toID(Math.floor(n/1000))+' ribu'+(n%1000?' '+toID(n%1000):'');
+  if(n<1e9)return toID(Math.floor(n/1e6))+' juta'+(n%1e6?' '+toID(n%1e6):'');
+  return toID(Math.floor(n/1e9))+' miliar'+(n%1e9?' '+toID(n%1e9):'');
+}
+const BASIC=[[0,'nol'],[1,'satu'],[2,'dua'],[3,'tiga'],[4,'empat'],[5,'lima'],[6,'enam'],[7,'tujuh'],[8,'delapan'],[9,'sembilan'],[10,'sepuluh'],[11,'sebelas'],[12,'dua belas'],[20,'dua puluh'],[100,'seratus'],[200,'dua ratus'],[1000,'seribu'],[10000,'sepuluh ribu'],[1000000,'satu juta'],[1000000000,'satu miliar']];
+const CLS=[['buah','個（一般物品）','dua buah apel'],['orang','位（人）','tiga orang'],['ekor','隻（動物）','lima ekor ayam'],['lembar','張（紙、布）','dua lembar kertas'],['butir','顆（蛋、米粒）','tiga butir telur'],['batang','根、枝（細長物）','satu batang rokok'],['potong','片、塊','dua potong roti'],['gelas','杯','satu gelas air'],['botol','瓶','dua botol air'],['kilo','公斤','dua kilo beras'],['kali','次','tiga kali'],['tahun','歲、年','dua puluh tahun'],['jam','點、小時','jam tiga']];
+let numMode='conv',pracAns='';
+function openNum(){document.getElementById('numOverlay').classList.add('show');numTab('conv',document.querySelector('#numOverlay .cat-tab'));}
+function closeNum(){document.getElementById('numOverlay').classList.remove('show');}
+function numTab(m,el){numMode=m;document.querySelectorAll('#numOverlay .cat-tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');renderNum();}
+function numRow(a,b,c){return `<div style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--border)"><span style="min-width:60px;color:var(--muted)">${a}</span><span style="flex:1;font-size:1.1rem;font-weight:600">${b}</span><span style="color:var(--muted);font-size:0.8rem">${c||''}</span><button class="btn btn-ghost" style="padding:4px 10px" onclick="speakWord('${b.replace(/'/g,'')}')">▶</button></div>`;}
+function renderNum(){
+  const b=document.getElementById('numBody');
+  if(numMode==='conv'){
+    b.innerHTML=`<input id="numIn" type="number" inputmode="numeric" min="0" max="999999999999" placeholder="輸入數字，例如 2026" oninput="convNum()" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-size:1.1rem;outline:none"><div id="convOut" style="margin-top:14px;color:var(--muted)">輸入 0 到 999,999,999,999。11 唸 sebelas、100 唸 seratus、1000 唸 seribu。</div>`;
+  }else if(numMode==='basic'){
+    b.innerHTML='<div style="color:var(--muted);font-size:0.85rem;margin-bottom:6px">11–19 用 belas，20–90 用 puluh；序數＝ke＋數字（kedua＝第二，pertama＝第一）</div>'+BASIC.map(([n,k])=>numRow(n.toLocaleString(),k)).join('');
+  }else if(numMode==='cls'){
+    b.innerHTML='<div style="color:var(--muted);font-size:0.85rem;margin-bottom:6px">數字＋量詞＋名詞</div>'+CLS.map(([c,z,e])=>numRow(c,e,z)).join('');
+  }else newPrac();
+}
+function convNum(){
+  const n=parseInt(document.getElementById('numIn').value,10),o=document.getElementById('convOut');
+  if(isNaN(n)||n<0||n>999999999999){o.textContent='請輸入 0 到 999,999,999,999';return;}
+  o.innerHTML=numRow('',toID(n),'');
+}
+function newPrac(){
+  const n=1+Math.floor(Math.random()*(Math.random()<0.5?99:99999));
+  pracAns=toID(n);
+  document.getElementById('numBody').innerHTML=`<div style="text-align:center;padding:10px 0"><div style="font-size:2.6rem;font-weight:700;margin:8px 0">${n.toLocaleString()}</div><div id="pracAns" style="min-height:2.4rem;font-size:1.4rem;color:var(--accent)"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="document.getElementById('pracAns').textContent=pracAns;speakWord(pracAns)">顯示答案＋發音</button><button class="btn btn-primary" onclick="newPrac()">下一題</button></div></div>`;
+}
+</script>
 
 <div class="quiz-overlay" id="quizOverlay">
   <!-- QUESTION SCREEN -->
@@ -1455,6 +1534,1875 @@ for(const w of fillWords) {
     allWords.push({...w, id: allWords.length + 1, phonetic: '', rank});
   }
 }
+
+// Japanese-style category words (compact: word|zh|pos; pos: v/a/d or full)
+const COMPACT = `
+#食物
+sayur|蔬菜
+buah|水果
+nasi|飯
+beras|米
+bawang merah|紅蔥頭
+bawang putih|大蒜
+bawang bombai|洋蔥
+cabai|辣椒
+tomat|番茄
+wortel|紅蘿蔔
+kentang|馬鈴薯
+ubi|地瓜
+singkong|樹薯
+jagung|玉米
+kacang|豆子、花生
+kangkung|空心菜
+bayam|莧菜、菠菜
+sawi|芥菜
+kol|高麗菜
+timun|小黃瓜
+terong|茄子
+labu|南瓜
+jahe|薑
+kunyit|薑黃
+serai|香茅
+jeruk|橘子、柳橙
+apel|蘋果
+pisang|香蕉
+mangga|芒果
+nanas|鳳梨
+semangka|西瓜
+anggur|葡萄
+pepaya|木瓜
+durian|榴槤
+rambutan|紅毛丹
+manggis|山竹
+salak|蛇皮果
+alpukat|酪梨
+kelapa|椰子
+stroberi|草莓
+lemon|檸檬
+jambu|芭樂
+daging|肉
+ayam|雞肉、雞
+ikan|魚
+telur|蛋
+tahu|豆腐
+tempe|天貝
+udang|蝦
+sapi|牛
+babi|豬
+roti|麵包
+mie|麵
+sup|湯
+sambal|辣椒醬
+garam|鹽
+gula|糖
+minyak|油
+kecap|醬油
+cuka|醋
+susu|牛奶
+kopi|咖啡
+teh|茶
+air|水
+jus|果汁
+makan|吃|v
+minum|喝|v
+masak|煮|v
+goreng|炸、炒|v
+rebus|水煮|v
+bakar|烤|v
+kukus|蒸|v
+enak|好吃|a
+pedas|辣|a
+manis|甜|a
+asin|鹹|a
+asam|酸|a
+pahit|苦|a
+lapar|餓|a
+kenyang|飽|a
+haus|渴|a
+#蔬果農產
+pertanian|農業
+petani|農夫
+kebun|果園、菜園
+sawah|稻田
+ladang|旱田
+panen|收成|v
+tanam|種植|v
+menanam|種植|v
+bibit|種苗
+benih|種子
+pupuk|肥料
+pestisida|農藥
+organik|有機|a
+musim|季節
+hasil|成果、產量
+irigasi|灌溉
+traktor|耕耘機
+cangkul|鋤頭
+padi|稻米（稻穗）
+gabah|稻穀
+perkebunan|農園
+tanah|土地、泥土
+subur|肥沃|a
+#動物
+anjing|狗
+kucing|貓
+kuda|馬
+kambing|山羊
+domba|綿羊
+kerbau|水牛
+bebek|鴨
+burung|鳥
+harimau|老虎
+gajah|大象
+monyet|猴子
+beruang|熊
+singa|獅子
+ular|蛇
+kura-kura|烏龜
+katak|青蛙
+kupu-kupu|蝴蝶
+lebah|蜜蜂
+semut|螞蟻
+nyamuk|蚊子
+lalat|蒼蠅
+tikus|老鼠
+kelinci|兔子
+paus|鯨魚
+hiu|鯊魚
+kepiting|螃蟹
+cumi-cumi|魷魚
+buaya|鱷魚
+orangutan|紅毛猩猩
+#服飾
+pakaian|衣服
+kemeja|襯衫
+rok|裙子
+jaket|外套
+topi|帽子
+kaus kaki|襪子
+sandal|拖鞋
+kacamata|眼鏡
+cincin|戒指
+kalung|項鍊
+payung|雨傘
+masker|口罩
+sabuk|皮帶
+dasi|領帶
+jam tangan|手錶
+#顏色形狀
+warna|顏色
+merah|紅色|a
+biru|藍色|a
+kuning|黃色|a
+hijau|綠色|a
+putih|白色|a
+hitam|黑色|a
+ungu|紫色|a
+cokelat|棕色、巧克力|a
+abu-abu|灰色|a
+oranye|橘色|a
+merah muda|粉紅色|a
+bulat|圓的|a
+persegi|正方形
+segitiga|三角形
+lurus|直的|a
+bentuk|形狀
+#方位數量
+atas|上面
+bawah|下面
+depan|前面
+belakang|後面
+samping|旁邊
+dalam|裡面
+luar|外面
+kiri|左邊
+kanan|右邊
+tengah|中間
+antara|之間
+utara|北方
+selatan|南方
+timur|東方
+barat|西方
+banyak|很多|a
+sedikit|一點|a
+semua|全部
+setiap|每個
+separuh|一半
+sekitar|大約、周圍
+#數字
+nol|零|num.
+satu|一|num.
+dua|二|num.
+tiga|三|num.
+empat|四|num.
+lima|五|num.
+enam|六|num.
+tujuh|七|num.
+delapan|八|num.
+sembilan|九|num.
+sepuluh|十|num.
+sebelas|十一|num.
+seratus|一百|num.
+seribu|一千|num.
+sejuta|一百萬|num.
+pertama|第一|num.
+kedua|第二|num.
+ketiga|第三|num.
+#職業身分
+dokter|醫生
+perawat|護理師
+guru|老師
+siswa|學生（中小學）
+mahasiswa|大學生
+polisi|警察
+koki|廚師
+wartawan|記者
+penyanyi|歌手
+aktor|演員
+sopir|司機
+pengacara|律師
+pegawai|職員
+karyawan|員工
+tentara|軍人
+insinyur|工程師
+pengusaha|企業家
+pedagang|商人
+nelayan|漁夫
+nasabah|客戶
+pelanggan|顧客
+tamu|客人
+penulis|作家
+seniman|藝術家
+#國家地名
+Indonesia|印尼
+Malaysia|馬來西亞
+Taiwan|台灣
+Tiongkok|中國
+Jepang|日本
+Korea|韓國
+Singapura|新加坡
+Thailand|泰國
+Vietnam|越南
+Filipina|菲律賓
+Australia|澳洲
+Amerika|美國
+Inggris|英國
+Jerman|德國
+Prancis|法國
+Jakarta|雅加達
+Bandung|萬隆
+Surabaya|泗水
+Bali|峇里島
+Yogyakarta|日惹
+Sumatra|蘇門答臘
+Jawa|爪哇
+Kalimantan|婆羅洲（加里曼丹）
+Sulawesi|蘇拉威西
+#運動
+olahraga|運動
+sepak bola|足球
+bola basket|籃球
+bulu tangkis|羽毛球
+renang|游泳
+lari|跑步
+senam|體操
+bersepeda|騎單車
+mendaki|爬山|v
+tenis|網球
+voli|排球
+pertandingan|比賽
+pemain|選手
+juara|冠軍
+latihan|訓練
+#旅遊
+paspor|護照
+visa|簽證
+bandara|機場
+pesawat|飛機
+hotel|飯店
+penginapan|住宿
+tiket|票
+pemesanan|預訂
+wisata|旅遊
+turis|遊客
+peta|地圖
+koper|行李箱
+bagasi|行李
+oleh-oleh|伴手禮
+liburan|假期
+berangkat|出發|v
+tiba|抵達|v
+destinasi|目的地
+pantai|海灘
+gunung|山
+#購物
+toko|商店
+pasar|市場
+supermarket|超市
+harga|價格
+diskon|折扣
+bayar|付款|v
+kasir|收銀員
+uang|錢
+tunai|現金
+kartu|卡片
+murah|便宜|a
+mahal|貴|a
+beli|買|v
+jual|賣|v
+belanja|購物|v
+kembalian|找零
+struk|收據
+pesan|訂購、訊息|v
+antar|送、外送|v
+#娛樂
+hiburan|娛樂
+konser|演唱會
+pertunjukan|表演
+komik|漫畫
+novel|小說
+buku|書
+tari|舞蹈
+bioskop|電影院
+taman hiburan|遊樂園
+hobi|嗜好
+permainan|遊戲
+lagu|歌曲
+nyanyi|唱歌|v
+#家電科技
+televisi|電視
+kulkas|冰箱
+mesin cuci|洗衣機
+kipas angin|電風扇
+pendingin ruangan|冷氣
+laptop|筆記型電腦
+kamera|相機
+pengisi daya|充電器
+baterai|電池
+listrik|電
+teknologi|科技
+robot|機器人
+kecerdasan buatan|人工智慧
+layar|螢幕
+kabel|電線
+#網路媒體
+situs|網站
+aplikasi|應用程式
+mencari|搜尋|v
+komentar|留言
+berlangganan|訂閱|v
+suka|喜歡、按讚|v
+video|影片
+saluran|頻道
+siaran|廣播、直播
+berita|新聞
+koran|報紙
+iklan|廣告
+pesan singkat|簡訊
+kata sandi|密碼
+unduh|下載|v
+unggah|上傳|v
+tayangan|觀看、節目
+sunting|剪輯、編輯|v
+rekam|錄製|v
+media sosial|社群媒體
+#料理烹飪
+resep|食譜
+bumbu|調味料
+panci|鍋子
+wajan|炒鍋
+pisau|刀
+talenan|砧板
+sendok|湯匙
+garpu|叉子
+piring|盤子
+gelas|杯子
+mangkuk|碗
+potong|切|v
+campur|混合|v
+aduk|攪拌|v
+tumis|炒|v
+panggang|烘烤|v
+mentah|生的|a
+matang|熟的|a
+sate|沙嗲
+rendang|仁當
+nasi goreng|炒飯
+#節慶文化
+Lebaran|開齋節
+Natal|聖誕節
+Imlek|農曆新年
+upacara|儀式
+adat|習俗
+budaya|文化
+agama|宗教
+tradisi|傳統
+batik|蠟染
+wayang|皮影戲
+gamelan|甘美朗
+pesta|派對
+pernikahan|婚禮
+ulang tahun|生日
+hadiah|禮物
+perayaan|慶祝
+masjid|清真寺
+kuil|寺廟
+gereja|教堂
+#擬聲擬態|adv.
+gemuruh|隆隆
+berkilau|閃閃發亮
+berdebar|怦怦跳
+gonggong|汪汪
+meong|喵
+kokok|喔喔
+gemericik|潺潺
+rintik-rintik|淅淅瀝瀝
+perlahan-lahan|慢慢地
+diam-diam|悄悄地
+tiba-tiba|突然
+berulang-ulang|反覆地
+pelan-pelan|輕輕地
+cepat-cepat|急急忙忙
+#學科專業
+matematika|數學
+sains|科學
+fisika|物理
+kimia|化學
+biologi|生物
+sejarah|歷史
+geografi|地理
+ekonomi|經濟
+hukum|法律
+kedokteran|醫學
+filsafat|哲學
+psikologi|心理學
+sastra|文學
+teknik|工程
+agronomi|農學
+arsitektur|建築
+statistika|統計
+lingkungan|環境
+bahasa|語言
+#健康
+rumah sakit|醫院
+obat|藥
+apotek|藥局
+flu|流感
+demam|發燒
+batuk|咳嗽
+sakit|生病、痛|a
+sehat|健康|a
+pusing|頭暈|a
+operasi|手術
+suntik|注射
+gejala|症狀
+alergi|過敏
+diet|飲食、減肥
+lelah|疲倦|a
+sembuh|痊癒|v
+periksa|檢查|v
+#社會
+masyarakat|社會、群眾
+pemerintah|政府
+politik|政治
+undang-undang|法律條文
+pemilu|選舉
+kejadian|事件
+kecelakaan|事故
+kejahatan|犯罪
+warga|公民
+pajak|稅
+kesejahteraan|福利
+perang|戰爭
+damai|和平|a
+aman|安全|a
+masalah|問題
+#日常生活
+bangun|起床、建造|v
+tidur|睡覺|v
+mandi|洗澡|v
+cuci|洗|v
+sikat|刷|v
+sisir|梳子
+sabun|肥皂
+handuk|毛巾
+sampo|洗髮精
+pasta gigi|牙膏
+cermin|鏡子
+lampu|燈
+kasur|床墊
+bantal|枕頭
+selimut|棉被
+lemari|櫃子
+meja makan|餐桌
+sapu|掃把
+sampah|垃圾
+bersih|乾淨|a
+kotor|髒|a
+rapi|整齊|a
+berantakan|凌亂|a
+buka|打開|v
+tutup|關上|v
+nyalakan|打開（電器）|v
+matikan|關掉|v
+ambil|拿|v
+taruh|放|v
+bawa|攜帶|v
+pegang|握住|v
+dorong|推|v
+tarik|拉|v
+angkat|舉起|v
+jatuh|掉落|v
+duduk|坐|v
+berdiri|站|v
+tunggu|等|v
+cari|找|v
+temukan|發現|v
+hilang|遺失|a
+lupa|忘記|v
+ingat|記得|v
+pakai|使用、穿|v
+pinjam|借|v
+kembalikan|歸還|v
+beri|給|v
+terima|接受|v
+kirim|寄送|v
+panggil|呼叫|v
+jawab|回答|v
+tanya|問|v
+bilang|說|v
+cerita|故事、敘述|v
+dengar|聽|v
+lihat|看|v
+tonton|觀看|v
+baca|讀|v
+tulis|寫|v
+gambar|圖畫、畫|v
+main|玩|v
+jalan-jalan|散步、逛街|v
+pulang|回家|v
+datang|來|v
+pergi|去|v
+masuk|進入|v
+keluar|出去|v
+naik|上升、搭乘|v
+turun|下降|v
+mulai|開始|v
+selesai|完成|v
+berhenti|停止|v
+coba|嘗試|v
+bantu|幫助|v
+tolong|請（幫忙）|v
+percaya|相信|v
+tahu|知道|v
+mengerti|了解|v
+paham|明白|v
+pikir|想|v
+punya|擁有|v
+butuh|需要|v
+suka|喜歡|v
+cinta|愛|v
+benci|討厭|v
+tinggal|居住|v
+hidup|生活、活著|v
+mati|死、關閉|v
+besar|大|a
+kecil|小|a
+panjang|長|a
+pendek|短|a
+tinggi|高|a
+rendah|低|a
+berat|重|a
+ringan|輕|a
+cepat|快|a
+lambat|慢|a
+baru|新|a
+lama|舊、久|a
+muda|年輕|a
+tua|老|a
+baik|好|a
+buruk|壞|a
+cantik|美麗|a
+tampan|英俊|a
+mudah|容易|a
+sulit|困難|a
+penting|重要|a
+benar|正確|a
+salah|錯誤|a
+sama|相同|a
+beda|不同|a
+dekat|近|a
+jauh|遠|a
+penuh|滿|a
+kosong|空|a
+terang|明亮|a
+gelap|黑暗|a
+panas|熱|a
+dingin|冷|a
+hangat|溫暖|a
+basah|濕|a
+kering|乾|a
+keras|硬、大聲|a
+lembut|柔軟|a
+tebal|厚|a
+tipis|薄|a
+lebar|寬|a
+sempit|窄|a
+bebas|自由|a
+sibuk|忙|a
+santai|悠閒|a
+aneh|奇怪|a
+biasa|普通|a
+khusus|特別|a
+sangat|非常|d
+sekali|很、一次|d
+agak|有點|d
+hampir|幾乎|d
+selalu|總是|d
+sering|經常|d
+kadang-kadang|有時|d
+jarang|很少|d
+tidak pernah|從未|d
+sekarang|現在|d
+nanti|待會|d
+tadi|剛才|d
+segera|立刻|d
+dulu|以前|d
+lagi|再、正在|d
+masih|仍然|d
+belum|還沒|d
+hanya|只|d
+saja|而已|d
+bahkan|甚至|d
+mungkin|可能|d
+pasti|一定|d
+memang|的確|d
+karena|因為|conj.
+tetapi|但是|conj.
+jika|如果|conj.
+supaya|為了|conj.
+sebelum|之前|conj.
+sesudah|之後|conj.
+sambil|一邊|conj.
+walaupun|雖然|conj.
+oleh karena itu|因此|conj.
+apa|什麼|pron.
+siapa|誰|pron.
+mana|哪裡、哪個|pron.
+kapan|何時|pron.
+mengapa|為什麼|pron.
+bagaimana|如何|pron.
+berapa|多少|pron.
+#時間
+pagi|早上
+siang|中午
+sore|傍晚
+malam|晚上
+besok|明天
+kemarin|昨天
+hari ini|今天
+lusa|後天
+minggu|星期、週日
+bulan|月、月亮
+Januari|一月
+Februari|二月
+Maret|三月
+April|四月
+Mei|五月
+Juni|六月
+Juli|七月
+Agustus|八月
+September|九月
+Oktober|十月
+November|十一月
+Desember|十二月
+rabu|星期三
+kamis|星期四
+jumat|星期五
+sabtu|星期六
+akhir pekan|週末
+abad|世紀
+dekade|十年
+zaman|時代
+masa|時期
+saat|時刻
+sementara|暫時
+#家庭
+ayah|爸爸
+ibu|媽媽
+anak|孩子
+kakak|哥哥、姊姊
+adik|弟弟、妹妹
+kakek|爺爺
+nenek|奶奶
+paman|叔叔
+bibi|阿姨
+sepupu|堂表親
+suami|丈夫
+istri|妻子
+keluarga|家庭
+teman|朋友
+tetangga|鄰居
+saudara|兄弟姊妹
+bayi|嬰兒
+cucu|孫子
+menantu|媳婦、女婿
+mertua|岳父母、公婆
+pacar|男女朋友
+#身體
+kepala|頭
+rambut|頭髮
+wajah|臉
+mata|眼睛
+hidung|鼻子
+mulut|嘴巴
+telinga|耳朵
+gigi|牙齒
+lidah|舌頭
+leher|脖子
+bahu|肩膀
+tangan|手
+jari|手指
+kaki|腳
+perut|肚子
+punggung|背
+dada|胸
+jantung|心臟
+darah|血
+tulang|骨頭
+kulit|皮膚
+otot|肌肉
+lutut|膝蓋
+pinggang|腰
+#情感
+senang|開心|a
+sedih|難過|a
+marah|生氣|a
+takut|害怕|a
+bangga|驕傲|a
+malu|害羞|a
+kecewa|失望|a
+bingung|困惑|a
+khawatir|擔心|a
+cemas|焦慮|a
+gembira|歡喜|a
+puas|滿意|a
+rindu|想念|v
+sayang|疼愛|v
+harap|希望|v
+berharap|期待|v
+bahagia|幸福|a
+sabar|耐心|a
+berani|勇敢|a
+rajin|勤勞|a
+malas|懶惰|a
+ramah|友善|a
+sombong|傲慢|a
+jujur|誠實|a
+pintar|聰明|a
+bodoh|愚笨|a
+#自然
+alam|大自然
+hutan|森林
+sungai|河流
+danau|湖
+laut|海
+pulau|島
+langit|天空
+matahari|太陽
+bintang|星星
+awan|雲
+hujan|雨
+angin|風
+badai|暴風雨
+banjir|洪水
+gempa|地震
+gunung berapi|火山
+api|火
+batu|石頭
+pasir|沙
+pohon|樹
+bunga|花
+daun|葉子
+rumput|草
+akar|根
+cuaca|天氣
+iklim|氣候
+lembab|潮濕|a
+kemarau|乾季
+panas bumi|地熱
+#交通
+mobil|汽車
+motor|機車
+sepeda|腳踏車
+bus|公車
+kereta|火車
+kapal|船
+becak|三輪車
+ojek|機車計程車
+taksi|計程車
+stasiun|車站
+terminal|客運站
+pelabuhan|港口
+jembatan|橋
+lampu merah|紅燈
+macet|塞車|a
+parkir|停車|v
+jalan raya|大馬路
+tol|收費公路
+bensin|汽油
+ban|輪胎
+sim|駕照
+rem|煞車
+setir|方向盤
+penumpang|乘客
+tujuan|目的
+#教育
+sekolah|學校
+kelas|班級
+pelajaran|課程
+ujian|考試
+nilai|分數
+belajar|學習|v
+mengajar|教|v
+universitas|大學
+kampus|校園
+perpustakaan|圖書館
+buku tulis|筆記本
+pensil|鉛筆
+penghapus|橡皮擦
+kamus|字典
+tugas|作業、任務
+jawaban|答案
+pertanyaan|問題
+pengetahuan|知識
+pendidikan|教育
+ijazah|文憑
+beasiswa|獎學金
+#工作
+kantor|辦公室
+bos|老闆
+rapat|會議
+gaji|薪水
+lembur|加班
+cuti|休假
+proyek|專案
+laporan|報告
+kontrak|合約
+lamaran|應徵
+wawancara|面試
+pengalaman|經驗
+keahlian|專長
+pabrik|工廠
+perusahaan|公司
+jabatan|職位
+tim|團隊
+usaha|事業、努力
+#商業
+bank|銀行
+rekening|帳戶
+tabungan|儲蓄
+pinjaman|貸款
+bunga bank|利息
+investasi|投資
+saham|股票
+pasar saham|股市
+harga saham|股價
+inflasi|通貨膨脹
+ekspor|出口
+impor|進口
+produk|產品
+pemasok|供應商
+pembeli|買方
+penjual|賣方
+faktur|發票
+pembayaran|付款
+rupiah|印尼盾
+dolar|美元
+pendapatan|收入
+pengeluaran|支出
+#地點
+sekolah dasar|小學
+pasar malam|夜市
+kantor pos|郵局
+kantor polisi|警察局
+restoran|餐廳
+warung|小吃店
+kafe|咖啡廳
+toilet|廁所
+kamar tidur|臥室
+ruang tamu|客廳
+halaman|院子
+alun-alun|廣場
+desa|村莊
+kampung|鄉村
+provinsi|省
+kabupaten|縣
+daerah|地區
+pusat|中心
+perbatasan|邊界
+sudut|角落
+tepi|邊緣
+jalan buntu|死巷
+perempatan|十字路口
+gedung|大樓
+apartemen|公寓
+mal|購物中心
+museum|博物館
+candi|寺廟遺跡
+istana|宮殿
+benteng|堡壘
+penjara|監獄
+bengkel|修理廠
+gudang|倉庫
+sumur|水井
+#食物
+sarapan|早餐|v
+makan siang|午餐
+makan malam|晚餐
+camilan|零食
+kue|糕點
+permen|糖果
+es krim|冰淇淋
+cokelat panas|熱巧克力
+madu|蜂蜜
+keju|起司
+mentega|奶油
+tepung|麵粉
+bihun|米粉
+soto|湯
+bakso|肉丸
+gado-gado|加多加多
+martabak|馬泰巴
+pisang goreng|炸香蕉
+kerupuk|蝦餅
+terasi|蝦醬
+santan|椰漿
+lada|胡椒
+kemiri|石栗
+ketumbar|香菜籽
+jamu|傳統草藥飲
+bir|啤酒
+anggur merah|紅酒
+sirup|糖漿
+es batu|冰塊
+#自然
+bulan purnama|滿月
+pelangi|彩虹
+petir|閃電
+guntur|雷
+kabut|霧
+embun|露水
+salju|雪
+ombak|海浪
+karang|珊瑚
+teluk|海灣
+tebing|懸崖
+lembah|山谷
+bukit|山丘
+gua|洞穴
+rawa|沼澤
+hutan hujan|雨林
+bakau|紅樹林
+serangga|昆蟲
+reptil|爬蟲類
+bulu|羽毛、毛
+sayap|翅膀
+sarang|巢
+telur burung|鳥蛋
+kayu|木頭
+bambu|竹子
+rotan|藤
+jati|柚木
+anggrek|蘭花
+melati|茉莉
+mawar|玫瑰
+teratai|蓮花
+#身體
+alis|眉毛
+bibir|嘴唇
+pipi|臉頰
+dagu|下巴
+dahi|額頭
+jenggot|鬍鬚
+siku|手肘
+pergelangan tangan|手腕
+telapak tangan|手掌
+kuku|指甲
+tumit|腳跟
+paha|大腿
+betis|小腿
+pinggul|臀部
+paru-paru|肺
+hati|肝、心
+ginjal|腎
+otak|大腦
+saraf|神經
+napas|呼吸
+suara|聲音
+keringat|汗
+air mata|眼淚
+tinggi badan|身高
+berat badan|體重
+#健康
+luka|傷口
+darah tinggi|高血壓
+diabetes|糖尿病
+pilek|流鼻水
+mual|噁心|a
+muntah|嘔吐|v
+diare|腹瀉
+sembelit|便祕
+bengkak|腫|a
+gatal|癢|a
+perban|繃帶
+vitamin|維他命
+vaksin|疫苗
+darurat|緊急|a
+ambulans|救護車
+dokter gigi|牙醫
+resep dokter|處方箋
+istirahat|休息|v
+olahraga ringan|輕運動
+tidur nyenyak|熟睡
+kesehatan|健康（名詞）
+penyakit|疾病
+pasien|病患
+#情感
+semangat|精神、幹勁
+motivasi|動機
+percaya diri|自信
+kesepian|孤單|a
+iri|嫉妒|a
+terkejut|驚訝|a
+terharu|感動|a
+lega|鬆一口氣|a
+tenang|平靜|a
+gugup|緊張|a
+stres|壓力
+nyaman|舒適|a
+bosan|無聊|a
+tertarik|感興趣|a
+menyesal|後悔|v
+memaafkan|原諒|v
+berterima kasih|道謝|v
+menghormati|尊敬|v
+mencintai|愛|v
+merindukan|思念|v
+tertawa|笑|v
+menangis|哭|v
+tersenyum|微笑|v
+#社會
+hak|權利
+kewajiban|義務
+kebebasan|自由
+keadilan|正義
+hukuman|懲罰
+polisi lalu lintas|交警
+pengadilan|法院
+hakim|法官
+presiden|總統
+menteri|部長
+walikota|市長
+partai|政黨
+suara|選票
+demonstrasi|示威
+kemiskinan|貧窮
+kekayaan|財富
+pengangguran|失業
+lapangan kerja|就業機會
+penduduk|居民
+kependudukan|人口
+pendatang|移民、外來者
+kebijakan|政策
+peraturan|規定
+organisasi|組織
+komunitas|社群
+sukarelawan|志工
+bantuan|援助
+darurat bencana|災難緊急
+#工作
+atasan|上司
+bawahan|下屬
+rekan kerja|同事
+jam kerja|工時
+shift|輪班
+tunjangan|津貼
+bonus|獎金
+promosi|晉升
+pensiun|退休
+resign|辭職
+pelatihan|培訓
+target|目標
+tenggat waktu|截止期限
+jadwal|時間表
+agenda|議程
+presentasi|簡報
+catatan|筆記
+dokumen|文件
+tanda tangan|簽名
+cap|印章
+mesin|機器
+peralatan|設備
+bahan|材料
+produksi|生產
+kualitas|品質
+kuantitas|數量
+efisien|有效率|a
+#商業
+untung|賺錢、幸運|a
+rugi|虧損|a
+utang|債務
+cicilan|分期付款
+biaya|費用
+tarif|費率
+ongkos kirim|運費
+komisi|佣金
+laba|利潤
+modal usaha|創業資金
+toko online|網路商店
+pemasaran|行銷
+merek|品牌
+kemasan|包裝
+stok|庫存
+pesanan|訂單
+pengiriman|運送
+penagihan|收款
+pajak penghasilan|所得稅
+asuransi|保險
+dividen|股息
+reksa dana|基金
+emas|黃金
+mata uang|貨幣
+kurs|匯率
+ekonomi global|全球經濟
+#教育
+guru besar|教授
+dosen|大學講師
+kepala sekolah|校長
+mata pelajaran|科目
+pekerjaan rumah|家庭作業
+libur sekolah|學校假期
+seragam|制服
+upacara bendera|升旗典禮
+kursus|課程、補習班
+les|補習
+bimbingan|輔導
+penelitian|研究
+skripsi|畢業論文
+wisuda|畢業典禮
+latihan soal|練習題
+hafalan|背誦
+kosakata|詞彙
+tata bahasa|文法
+pelafalan|發音
+terjemahan|翻譯
+percakapan|會話
+#交通
+kendaraan|車輛
+pengemudi|駕駛
+lalu lintas|交通
+rambu|標誌
+trotoar|人行道
+zebra cross|斑馬線
+tikungan|轉彎處
+tanjakan|上坡
+turunan|下坡
+jalur|路線、車道
+tiket kereta|火車票
+peron|月台
+bandara internasional|國際機場
+kapal feri|渡輪
+helikopter|直升機
+angkot|小巴
+transjakarta|雅加達快速公車
+MRT|捷運
+sewa|租|v
+isi bensin|加油
+bengkel motor|機車行
+helm|安全帽
+#日常生活
+pagi hari|早晨
+kebiasaan|習慣
+kegiatan|活動
+rencana|計畫
+rahasia|祕密
+kejutan|驚喜
+kesempatan|機會
+pilihan|選擇
+keputusan|決定
+perubahan|改變
+kemajuan|進步
+kesulitan|困難
+kesalahan|錯誤
+keberhasilan|成功
+kegagalan|失敗
+pengalaman hidup|人生經歷
+tujuan hidup|人生目標
+impian|夢想
+mimpi|夢
+kenangan|回憶
+ucapan|祝福、話語
+terima kasih|謝謝
+maaf|對不起
+permisi|借過、打擾
+silakan|請
+selamat|祝賀、平安
+sama-sama|不客氣
+sampai jumpa|再見
+selamat pagi|早安
+selamat malam|晚安
+apa kabar|你好嗎
+#日常生活
+mengatakan|說出|v
+menjelaskan|解釋|v
+menunjukkan|展示|v
+menggunakan|使用|v
+membuat|製作|v
+membeli|購買|v
+menjual|販售|v
+membawa|攜帶|v
+mengambil|取|v
+memberikan|給予|v
+menerima|接受|v
+mengirim|寄|v
+membuka|打開|v
+menutup|關閉|v
+memulai|開始|v
+mengakhiri|結束|v
+menunggu|等候|v
+mencoba|嘗試|v
+membantu|幫忙|v
+mengerjakan|做（作業）|v
+bertemu|見面|v
+berkenalan|認識|v
+berbicara|談話|v
+berpikir|思考|v
+bermain|玩耍|v
+berlari|奔跑|v
+berenang|游泳|v
+bernyanyi|唱歌|v
+bekerja|工作|v
+belajar bahasa|學語言
+berjalan kaki|步行
+bepergian|旅行|v
+berangkat kerja|出門上班
+pulang kerja|下班
+berdoa|祈禱|v
+bersyukur|感恩|v
+bersama|一起|d
+sendiri|獨自|d
+bersama-sama|共同地|d
+saling|互相|d
+satu sama lain|彼此
+orang lain|別人
+semua orang|所有人
+siapa saja|任何人
+apa saja|任何事
+di mana saja|任何地方
+kapan saja|任何時候
+sesuatu|某事
+seseorang|某人
+sebagian|一部分
+seluruh|整個
+beberapa|一些
+kebanyakan|大多數
+lainnya|其他
+selain|除了
+tanpa|沒有
+kecuali|除非
+terhadap|對於
+tentang|關於
+mengenai|有關
+untuk|為了
+oleh|被、由
+pada|在（時間、人）
+dari|從
+ke|到
+sampai|直到
+sejak|自從
+selama|在……期間
+ketika|當……時
+sementara itu|同時
+kemudian|然後
+akhirnya|最後
+pertama-tama|首先
+selanjutnya|接著
+misalnya|例如
+yaitu|即
+contohnya|舉例
+artinya|意思是
+maksudnya|意指
+sebenarnya|其實
+tentu|當然
+tentu saja|當然
+mungkin saja|也許
+barangkali|或許
+rasanya|感覺
+sepertinya|似乎
+kelihatannya|看起來
+ternyata|原來
+padahal|然而、明明
+sehingga|以致
+meskipun|儘管
+daripada|而不是
+dibandingkan|相較於
+lebih|更|d
+paling|最|d
+terlalu|太|d
+cukup|足夠|d
+kurang baik|不太好
+sangat baik|非常好
+bagus sekali|很棒
+luar biasa|了不起
+menarik|有趣|a
+membosankan|無聊的|a
+menyenangkan|愉快的|a
+menakutkan|可怕的|a
+mengejutkan|令人驚訝的|a
+memalukan|丟臉的|a
+berbahaya|危險|a
+aman sekali|非常安全
+mudah sekali|很簡單
+sulit sekali|很困難
+#工作
+bekerja keras|努力工作
+kerja sama|合作
+kerja lembur|加班
+kerja paruh waktu|兼職
+kerja penuh waktu|全職
+pekerja|工人
+buruh|勞工
+majikan|雇主
+pemilik|擁有者
+pengelola|管理者
+manajer|經理
+direktur|董事
+sekretaris|秘書
+akuntan|會計
+teknisi|技術員
+montir|技工
+tukang kayu|木匠
+tukang las|焊工
+petugas|人員
+pelayan|服務生
+penjaga|守衛
+pembantu|幫傭
+penerjemah|翻譯員
+pemandu suara|配音員
+fotografer|攝影師
+desainer|設計師
+programmer|程式設計師
+pengembang|開發者
+peneliti|研究員
+ilmuwan|科學家
+dosen tamu|客座講師
+#地點
+bagian|部分
+wilayah|區域
+pinggir|邊緣
+seberang|對面
+sebelah|旁邊
+dekat sini|這附近
+jauh sekali|很遠
+di sini|在這裡
+di sana|在那裡
+di mana|在哪裡
+ke mana|去哪裡
+dari mana|從哪裡
+lurus saja|直走
+belok kiri|左轉
+belok kanan|右轉
+putar balik|迴轉
+sampai di|到達
+dekat dengan|靠近
+di depan|在前面
+di belakang|在後面
+di atas|在上面
+di bawah|在下面
+di dalam|在裡面
+di luar|在外面
+di tengah|在中間
+di samping|在旁邊
+di antara|在之間
+sepanjang|沿著
+sekeliling|周圍
+seberang jalan|對街
+#食物
+sepiring|一盤
+semangkuk|一碗
+segelas|一杯
+sebotol|一瓶
+sebungkus|一包
+seporsi|一份
+makanan|食物
+minuman|飲料
+masakan|菜餚
+hidangan|佳餚
+lauk|配菜
+lauk pauk|菜餚
+nasi putih|白飯
+nasi uduk|椰漿飯
+nasi kuning|黃飯
+nasi padang|巴東飯
+lontong|米糕
+ketupat|粽（米糕）
+soto ayam|雞湯
+rawon|黑果湯
+opor ayam|椰奶燉雞
+ayam goreng|炸雞
+ikan bakar|烤魚
+sate ayam|雞肉沙嗲
+tempe goreng|炸天貝
+tahu goreng|炸豆腐
+sayur asem|酸菜湯
+sayur lodeh|椰奶蔬菜湯
+pecel|花生醬蔬菜
+rujak|水果沙拉
+es teh|冰茶
+es campur|雜錦冰
+kopi susu|咖啡牛奶
+teh manis|甜茶
+teh tarik|拉茶
+wedang|熱飲
+bubur|粥
+bubur ayam|雞肉粥
+roti bakar|烤吐司
+kue lapis|千層糕
+onde-onde|麻糬球
+dadar|煎蛋捲
+telur dadar|蛋餅
+telur rebus|水煮蛋
+telur mata sapi|荷包蛋
+sambal terasi|蝦醬辣椒
+sambal matah|巴厘生辣醬
+bumbu dapur|廚房調料
+#情感
+perasaan|感覺
+suasana hati|心情
+hati-hati|小心|a
+sungguh-sungguh|認真|a
+bersemangat|有精神|a
+pantang menyerah|不放棄
+sabar sekali|很有耐心
+rendah hati|謙虛|a
+percaya|信任|v
+mencurigai|懷疑|v
+mengeluh|抱怨|v
+memuji|讚美|v
+mengkritik|批評|v
+mendukung|支持|v
+menghibur|安慰|v
+menghargai|珍惜|v
+menyayangi|疼愛|v
+merasa|感到|v
+merasakan|感受|v
+terasa|覺得|v
+terlihat|看起來|v
+kebahagiaan|幸福
+kesedihan|悲傷
+kemarahan|憤怒
+ketakutan|恐懼
+harapan|希望
+kepercayaan|信任
+kesabaran|耐心
+kejujuran|誠實
+persahabatan|友誼
+kasih sayang|關愛
+#教育
+tugas sekolah|學校作業
+nilai ujian|考試成績
+lulus|畢業、及格|v
+tidak lulus|不及格
+mengulang|重修、複習|v
+menghafal|背誦|v
+menyimak|專心聽|v
+menjawab|回答|v
+bertanya|提問|v
+mencatat|記筆記|v
+mengeja|拼寫|v
+melafalkan|發音|v
+menerjemahkan|翻譯|v
+kelas satu|一年級
+kelas dua|二年級
+kelas tiga|三年級
+ruang kelas|教室
+papan tulis|黑板
+kapur|粉筆
+spidol|白板筆
+penggaris|尺
+tas sekolah|書包
+kotak pensil|鉛筆盒
+buku pelajaran|課本
+#蔬果農產
+tani|農耕|v
+bertani|務農|v
+beternak|畜牧|v
+peternak|畜牧業者
+peternakan|畜牧業
+nelayan tambak|養殖漁民
+tambak|魚塭
+kolam|池塘
+perikanan|漁業
+hasil bumi|農產品
+hasil panen|收成
+masa panen|收成期
+musim tanam|種植季
+musim hujan|雨季
+bajak|犁
+sabit|鐮刀
+karung|麻袋
+lumbung|穀倉
+penggilingan|碾米廠
+gilingan|磨坊
+penyiraman|澆水
+penyiangan|除草
+hama|害蟲
+penyakit tanaman|植物病害
+kompos|堆肥
+pupuk kandang|有機肥
+pupuk kimia|化學肥料
+tanaman|作物、植物
+varietas|品種
+unggul|優良|a
+segar|新鮮|a
+busuk|腐爛|a
+matang pohon|樹上成熟
+mentah buah|未熟
+petik|採摘|v
+kupas|削皮|v
+jemur|曬|v
+panen raya|大豐收
+sawit|油棕
+karet|橡膠
+kopi arabika|阿拉比卡咖啡
+cengkeh|丁香
+pala|肉豆蔻
+kayu manis|肉桂
+vanili|香草
+cokelat biji|可可豆
+kakao|可可
+teh hijau|綠茶
+tebu|甘蔗
+tembakau|菸草
+kedelai|大豆
+kacang hijau|綠豆
+kacang tanah|花生
+lengkuas|南薑
+daun salam|月桂葉
+daun pandan|香蘭葉
+daun jeruk|檸檬葉
+lobak|蘿蔔
+selada|萵苣
+brokoli|花椰菜
+seledri|芹菜
+paprika|甜椒
+jamur|蘑菇
+rebung|竹筍
+pare|苦瓜
+oyong|絲瓜
+buncis|四季豆
+kacang panjang|長豆
+labu siam|佛手瓜
+nangka|波羅蜜
+sirsak|紅毛榴槤
+markisa|百香果
+leci|荔枝
+lengkeng|龍眼
+jambu air|蓮霧
+belimbing|楊桃
+sawo|人心果
+kurma|椰棗
+delima|石榴
+melon|哈密瓜
+pir|梨
+persik|桃子
+ceri|櫻桃
+kiwi|奇異果
+jeruk nipis|萊姆
+jeruk bali|柚子
+#動物
+ikan mas|鯉魚
+ikan lele|鯰魚
+ikan bandeng|虱目魚
+ikan tuna|鮪魚
+belut|鰻魚
+lobster|龍蝦
+kerang|貝
+tiram|牡蠣
+gurita|章魚
+penyu|海龜
+lumba-lumba|海豚
+ubur-ubur|水母
+cacing|蚯蚓、蟲
+laba-laba|蜘蛛
+kecoa|蟑螂
+kumbang|甲蟲
+belalang|蚱蜢
+capung|蜻蜓
+jangkrik|蟋蟀
+kelelawar|蝙蝠
+tupai|松鼠
+rusa|鹿
+zebra|斑馬
+jerapah|長頸鹿
+badak|犀牛
+kuda nil|河馬
+serigala|狼
+rubah|狐狸
+musang|麝香貓
+komodo|科莫多龍
+cenderawasih|天堂鳥
+merpati|鴿子
+elang|老鷹
+burung hantu|貓頭鷹
+angsa|天鵝
+ayam jago|公雞
+induk|母（動物）
+anak ayam|小雞
+sapi perah|乳牛
+#服飾
+kain|布料
+sutra|絲綢
+katun|棉
+wol|羊毛
+kulit sepatu|皮革
+benang|線
+jarum|針
+kancing|鈕扣
+resleting|拉鍊
+saku|口袋
+lengan|袖子
+kerah|領子
+baju kaos|T恤
+baju hangat|毛衣
+kebaya|傳統女上衣
+sarung|紗龍
+peci|穆斯林帽
+jilbab|頭巾
+seragam kerja|工作服
+sepatu bot|靴子
+sepatu olahraga|運動鞋
+tas ransel|背包
+topi baju|帽T
+celana pendek|短褲
+celana panjang|長褲
+pakaian dalam|內衣
+ukuran|尺寸
+modis|時髦|a
+#顏色形狀
+emas warna|金色
+perak|銀色
+merah tua|深紅
+biru muda|淺藍
+hijau tua|深綠
+cerah|明亮|a
+pucat|蒼白|a
+tebal warna|濃|a
+belang|條紋
+bintik|斑點
+bulat telur|橢圓
+lingkaran|圓圈
+garis|線
+titik|點
+sudut|角度
+kotak|方盒
+kubus|立方體
+bola|球
+silinder|圓柱
+datar|平的|a
+melengkung|彎曲|a
+bergelombang|波浪狀|a
+runcing|尖銳|a
+tumpul|鈍|a
+#數字
+dua belas|十二|num.
+tiga belas|十三|num.
+dua puluh|二十|num.
+tiga puluh|三十|num.
+lima puluh|五十|num.
+seratus ribu|十萬|num.
+sepuluh ribu|一萬|num.
+setengah|一半|num.
+seperempat|四分之一|num.
+sepertiga|三分之一|num.
+dua kali|兩次|num.
+ganda|雙倍|num.
+pasang|一對|num.
+lusin|一打|num.
+puluhan|數十|num.
+ratusan|數百|num.
+ribuan|數千|num.
+jutaan|數百萬|num.
+keempat|第四|num.
+kelima|第五|num.
+kesepuluh|第十|num.
+terakhir|最後|num.
+jumlah|總數
+rata-rata|平均
+persen|百分比
+tambah|加|v
+kurang|減、不足|v
+kali|乘、次
+bagi|除、為了|v
+hitung|計算|v
+#旅遊
+rute|路線
+itinerari|行程表
+pemandu|導遊
+pemandu wisata|導遊
+wisatawan|旅客
+objek wisata|景點
+tiket masuk|入場券
+penginapan murah|平價住宿
+vila|別墅
+losmen|小旅館
+kamar|房間
+sewa mobil|租車
+sewa motor|租機車
+penerbangan|航班
+transit|轉機
+bagasi kabin|隨身行李
+check-in|報到
+check-out|退房
+pemandangan|風景
+matahari terbit|日出
+matahari terbenam|日落
+snorkeling|浮潛
+menyelam|潛水|v
+berkemah|露營|v
+tersesat|迷路|v
+rekomendasi|推薦
+ulasan|評論
+karcis|票券
+selamat datang|歡迎
+#購物
+keranjang|籃子
+kantong plastik|塑膠袋
+tawar|殺價|v
+menawar|議價|v
+pas|剛好|a
+cocok|合適|a
+ukuran pas|合身
+jual beli|買賣
+obral|大特價
+gratis|免費|a
+kembali|退回、返回|v
+tukar|交換|v
+garansi|保固
+barang|物品
+dagangan|商品
+pedagang kaki lima|路邊攤販
+penjual sayur|菜販
+tukang|師傅
+tukang ojek|機車司機
+toko kelontong|雜貨店
+minimarket|便利商店
+antrean|排隊
+lunas|已付清|a
+tagihan|帳單
+transfer|轉帳|v
+dompet digital|電子錢包
+#娛樂
+liburan keluarga|家庭旅遊
+karaoke|卡拉OK
+pertandingan bola|足球賽
+penggemar|粉絲
+bintang film|電影明星
+sutradara|導演
+pemeran|演員（角色）
+tokoh|人物
+cerita rakyat|民間故事
+dongeng|童話
+puisi|詩
+teka-teki|謎語
+lelucon|笑話
+lawak|搞笑
+sulap|魔術
+sirkus|馬戲團
+pameran|展覽
+festival|節慶
+lukisan|畫作
+patung|雕像
+kerajinan|手工藝
+fotografi|攝影
+memancing|釣魚|v
+berkebun|園藝|v
+memasak|烹飪|v
+menari|跳舞|v
+bermain gitar|彈吉他
+catur|西洋棋
+kartu remi|撲克牌
+#網路媒體
+internet cepat|高速網路
+sinyal|訊號
+data seluler|行動數據
+pulsa|通話額度
+akun|帳號
+profil|個人檔案
+unggahan|貼文
+pengikut|追蹤者
+penonton|觀眾
+penayangan|播放
+kreator|創作者
+konten|內容
+podcast|播客
+siaran langsung|直播
+tangkapan layar|截圖
+tautan|連結
+berbagi|分享|v
+mengunggah|上傳|v
+mengunduh|下載|v
+blokir|封鎖|v
+algoritma|演算法
+pencarian|搜尋
+peramban|瀏覽器
+mesin pencari|搜尋引擎
+peretas|駭客
+penipuan|詐騙
+hoaks|假新聞
+#家電科技
+ponsel|手機
+tablet|平板
+printer|印表機
+pemindai|掃描器
+mouse|滑鼠
+papan ketik|鍵盤
+pengeras suara|喇叭
+mikrofon|麥克風
+headphone|耳機
+colokan|插座
+saklar|開關
+pompa air|抽水機
+kompor|爐子
+rice cooker|電鍋
+blender|果汁機
+setrika|熨斗
+penyedot debu|吸塵器
+drone|空拍機
+tripod|三腳架
+lensa|鏡頭
+memori|記憶體
+perangkat lunak|軟體
+perangkat keras|硬體
+pembaruan|更新
+rusak|壞掉|a
+perbaikan|修理
+`;
+(function(){
+  let cat='日常生活',dp='n.';
+  const pm={v:'v.',a:'adj.',d:'adv.'};
+  for(const line of COMPACT.split('\n')){
+    const t=line.trim(); if(!t) continue;
+    if(t[0]==='#'){const[c,p]=t.slice(1).split('|');cat=c;dp=p||'n.';continue;}
+    const[word,zh,pos]=t.split('|');
+    const key=word.toLowerCase();
+    if(seen.has(key)) continue;
+    seen.add(key);
+    const rank=allWords.length < 1000 ? 1 : allWords.length < 2000 ? 2 : 3;
+    allWords.push({word,pos:pm[pos]||pos||dp,zh,cat,phonetic:'',rank,id:allWords.length+1});
+  }
+})();
 
 // Fix all IDs to be sequential
 for(let i = 0; i < allWords.length; i++) allWords[i].id = i + 1;
