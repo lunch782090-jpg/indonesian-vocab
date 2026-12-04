@@ -116,6 +116,7 @@ select{background:var(--surface2);border:1px solid var(--border);border-radius:8
   <button class="btn primary" onclick="openQuiz()">📝 測驗模式</button>
   <button class="btn" onclick="playPage()">🔊 全部播放</button>
   <button class="btn" onclick="voiceCheck()">🎙️ 語音診斷</button>
+  <button class="btn primary" onclick="openNum()">🔢 數字學習</button>
 </div>
 <div class="cats" id="cats"></div>
 
@@ -126,6 +127,64 @@ select{background:var(--surface2);border:1px solid var(--border);border-radius:8
   </div>
 </div>
 <div class="pager" id="pager"></div>
+
+
+<div class="overlay" id="numOverlay" onclick="if(event.target===this)closeNum()">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(560px,94vw);max-height:90vh;overflow-y:auto;padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <b style="font-size:1.1rem;color:var(--accent)">🔢 西班牙語數字學習</b>
+      <button class="btn" onclick="closeNum()">✕</button>
+    </div>
+    <div id="numTabs" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="cat active" onclick="numTab('conv',this)">數字轉換</button>
+      <button class="cat" onclick="numTab('basic',this)">基本數字</button>
+      <button class="cat" onclick="numTab('ord',this)">序數</button>
+      <button class="cat" onclick="numTab('prac',this)">練習</button>
+    </div>
+    <div id="numBody"></div>
+  </div>
+</div>
+<script>
+const U=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+const T=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+const H=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+function toES(n){
+  if(n<30)return U[n];
+  if(n<100)return T[Math.floor(n/10)]+(n%10?' y '+U[n%10]:'');
+  if(n===100)return 'cien';
+  if(n<1000)return H[Math.floor(n/100)]+(n%100?' '+toES(n%100):'');
+  if(n<1e6){const m=Math.floor(n/1000);return (m===1?'mil':toES(m).replace(/uno$/,'un').replace(/veintiuno$/,'veintiún')+' mil')+(n%1000?' '+toES(n%1000):'');}
+  if(n<1e12){const m=Math.floor(n/1e6);return (m===1?'un millón':toES(m).replace(/uno$/,'un').replace(/veintiuno$/,'veintiún')+' millones')+(n%1e6?' '+toES(n%1e6):'');}
+  return '';
+}
+const BASIC_ES=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,20,21,22,30,40,50,60,70,80,90,100,101,200,500,1000,1000000];
+const ORD=[['primero','第一'],['segundo','第二'],['tercero','第三'],['cuarto','第四'],['quinto','第五'],['sexto','第六'],['séptimo','第七'],['octavo','第八'],['noveno','第九'],['décimo','第十']];
+let numMode='conv',pracAns='';
+function openNum(){document.getElementById('numOverlay').classList.add('show');numTab('conv',document.querySelector('#numTabs .cat'));}
+function closeNum(){document.getElementById('numOverlay').classList.remove('show');}
+function numTab(m,el){numMode=m;document.querySelectorAll('#numTabs .cat').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');renderNum();}
+function numRow(a,b,c){return `<div style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--border)"><span style="min-width:70px;color:var(--muted)">${a}</span><span style="flex:1;font-size:1.1rem;font-weight:600">${b}</span><span style="color:var(--muted);font-size:0.8rem">${c||''}</span><button class="btn" style="padding:4px 10px" onclick="speak('${b}')">▶</button></div>`;}
+function renderNum(){
+  const b=document.getElementById('numBody');
+  if(numMode==='conv'){
+    b.innerHTML=`<input id="numIn" type="number" inputmode="numeric" min="0" max="999999999999" placeholder="輸入數字，例如 2026" oninput="convNum()" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-size:1.1rem;outline:none"><div id="convOut" style="margin-top:14px;color:var(--muted)">輸入 0 到 999,999,999,999。16–29 連寫（dieciséis、veintidós），31 起用 y（treinta y uno）。</div>`;
+  }else if(numMode==='basic'){
+    b.innerHTML=BASIC_ES.map(n=>numRow(n.toLocaleString(),toES(n))).join('')+'<div style="margin-top:10px;color:var(--muted);font-size:0.82rem">100 單獨唸 cien，後面有零頭用 ciento；500 是 quinientos、700 是 setecientos、900 是 novecientos（不規則）。</div>';
+  }else if(numMode==='ord'){
+    b.innerHTML='<div style="color:var(--muted);font-size:0.85rem;margin-bottom:6px">序數配合名詞性別：primero→primera；放在陽性名詞前 primero→primer</div>'+ORD.map(([e,z],i)=>numRow(i+1,e,z)).join('');
+  }else newPrac();
+}
+function convNum(){
+  const n=parseInt(document.getElementById('numIn').value,10),o=document.getElementById('convOut');
+  if(isNaN(n)||n<0||n>999999999999){o.textContent='請輸入 0 到 999,999,999,999';return;}
+  o.innerHTML=numRow('',toES(n),'');
+}
+function newPrac(){
+  const n=Math.floor(Math.random()*(Math.random()<0.5?100:100000));
+  pracAns=toES(n);
+  document.getElementById('numBody').innerHTML=`<div style="text-align:center;padding:10px 0"><div style="font-size:2.6rem;font-weight:700;margin:8px 0">${n.toLocaleString()}</div><div id="pracAns" style="min-height:2.4rem;font-size:1.4rem;color:var(--accent)"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="document.getElementById('pracAns').textContent=pracAns;speak(pracAns)">顯示答案＋發音</button><button class="btn primary" onclick="newPrac()">下一題</button></div></div>`;
+}
+</script>
 
 <div class="overlay" id="quizOverlay">
   <div class="qcard" id="quizQ">
@@ -156,8 +215,8 @@ select{background:var(--surface2);border:1px solid var(--border);border-radius:8
 
 <script>
 /* ================== 資料 ================== */
-const CATS=['日常生活','食物','家庭','時間','地點','身體','健康','自然','交通','教育','工作','商業','情感','娛樂','社會'];
-const LEVEL={'日常生活':1,'食物':1,'家庭':1,'時間':1,'地點':1,'身體':2,'健康':2,'自然':2,'交通':2,'教育':2,'工作':3,'商業':2,'情感':2,'娛樂':2,'社會':3};
+const CATS=['日常生活','食物','家庭','時間','地點','身體','健康','自然','交通','教育','工作','商業','情感','娛樂','社會','蔬果農產','動物','服飾','顏色形狀','方位數量','數字','職業身分','國家地名','運動','旅遊','購物','家電科技','網路媒體','料理烹飪','節慶文化','擬聲擬態','學科專業'];
+const LEVEL={'日常生活':1,'食物':1,'家庭':1,'時間':1,'地點':1,'身體':2,'健康':2,'自然':2,'交通':2,'教育':2,'工作':3,'商業':2,'情感':2,'娛樂':2,'社會':3,'蔬果農產':2,'動物':1,'服飾':1,'顏色形狀':1,'方位數量':1,'數字':1,'職業身分':2,'國家地名':2,'運動':2,'旅遊':2,'購物':2,'家電科技':2,'網路媒體':3,'料理烹飪':2,'節慶文化':3,'擬聲擬態':3,'學科專業':3};
 const LEVELZH=['','基礎','初級','中級'];
 const POS={nm:'n.m.',nf:'n.f.',pm:'n.m.',pf:'n.f.',pn:'n.prop.',v:'v.',vm:'v.',a:'adj.',ao:'adj.',ae:'adj.',aeo:'adj.',adv:'adv.',pr:'pron.',prep:'prep.',cj:'conj.',ph:'phr.',num:'num.'};
 const EL_F=new Set(['agua','alma','águila','hambre','arma','aula','hada','hacha','área','ave']);
@@ -1303,6 +1362,22 @@ excursión|nf|郊遊
 juguete|nm|玩具
 carnaval|nm|嘉年華
 feria|nf|市集、展覽
+concierto|nm|演唱會
+espectáculo|nm|表演
+película|nf|電影
+cine|nm|電影院
+teatro|nm|劇院
+novela|nf|小說
+cómic|nm|漫畫
+canción|nf|歌曲
+baile|nm|舞蹈
+fiesta|nf|派對
+juego|nm|遊戲
+pasatiempo|nm|嗜好
+cantar|v|唱歌
+bailar|v|跳舞
+dibujar|v|畫畫
+pescar|v|釣魚
 `,
 '社會':`
 sociedad|nf|社會
@@ -1355,6 +1430,512 @@ turismo|nm|旅遊業
 comunidad|nf|社區
 organización|nf|組織
 ayuda|nf|幫助
+`,
+'蔬果農產':`
+agricultura|nf|農業
+agricultor|pm|農夫
+granja|nf|農場
+finca|nf|農莊
+huerto|nm|菜園
+cultivo|nm|栽培、作物
+cosecha|nf|收成
+siembra|nf|播種
+semilla|nf|種子
+abono|nm|肥料
+pesticida|nm|農藥
+riego|nm|灌溉
+invernadero|nm|溫室
+arroz|nm|米
+trigo|nm|小麥
+maíz|nm|玉米
+cebada|nf|大麥
+frijol|nm|豆子
+lenteja|nf|扁豆
+garbanzo|nm|鷹嘴豆
+papa|nf|馬鈴薯
+batata|nf|地瓜
+zanahoria|nf|紅蘿蔔
+cebolla|nf|洋蔥
+ajo|nm|大蒜
+tomate|nm|番茄
+pepino|nm|小黃瓜
+berenjena|nf|茄子
+calabaza|nf|南瓜
+lechuga|nf|萵苣
+espinaca|nf|菠菜
+repollo|nm|高麗菜
+brócoli|nm|花椰菜
+apio|nm|芹菜
+pimiento|nm|甜椒
+chile|nm|辣椒
+champiñón|nm|蘑菇
+jengibre|nm|薑
+manzana|nf|蘋果
+naranja|nf|柳橙
+limón|nm|檸檬
+plátano|nm|香蕉
+uva|nf|葡萄
+fresa|nf|草莓
+sandía|nf|西瓜
+melón|nm|哈密瓜
+piña|nf|鳳梨
+mango|nm|芒果
+papaya|nf|木瓜
+aguacate|nm|酪梨
+durazno|nm|桃子
+pera|nf|梨
+cereza|nf|櫻桃
+ciruela|nf|李子
+granada|nf|石榴
+coco|nm|椰子
+higo|nm|無花果
+kiwi|nm|奇異果
+arándano|nm|藍莓
+maduro|a|成熟的
+fresco|a|新鮮的
+orgánico|a|有機的
+cosechar|v|收割
+sembrar|v|播種
+cultivar|v|栽培
+regar|v|澆水
+podar|v|修剪
+recolectar|v|採收
+`,
+'動物':`
+perro|nm|狗
+gato|nm|貓
+caballo|nm|馬
+vaca|nf|母牛
+toro|nm|公牛
+cerdo|nm|豬
+oveja|nf|綿羊
+cabra|nf|山羊
+gallina|nf|母雞
+gallo|nm|公雞
+pato|nm|鴨
+conejo|nm|兔子
+ratón|nm|老鼠
+tigre|nm|老虎
+león|nm|獅子
+elefante|nm|大象
+mono|nm|猴子
+oso|nm|熊
+lobo|nm|狼
+zorro|nm|狐狸
+ciervo|nm|鹿
+pájaro|nm|鳥
+águila|nf|老鷹
+búho|nm|貓頭鷹
+paloma|nf|鴿子
+pez|nm|魚
+tiburón|nm|鯊魚
+ballena|nf|鯨魚
+delfín|nm|海豚
+tortuga|nf|烏龜
+serpiente|nf|蛇
+rana|nf|青蛙
+mariposa|nf|蝴蝶
+abeja|nf|蜜蜂
+hormiga|nf|螞蟻
+mosquito|nm|蚊子
+araña|nf|蜘蛛
+cangrejo|nm|螃蟹
+camarón|nm|蝦
+pulpo|nm|章魚
+cocodrilo|nm|鱷魚
+jirafa|nf|長頸鹿
+`,
+'服飾':`
+ropa|nf|衣服
+camisa|nf|襯衫
+camiseta|nf|T恤
+pantalón|nm|褲子
+falda|nf|裙子
+vestido|nm|洋裝
+chaqueta|nf|外套
+abrigo|nm|大衣
+suéter|nm|毛衣
+zapato|nm|鞋子
+bota|nf|靴子
+sandalia|nf|涼鞋
+calcetín|nm|襪子
+sombrero|nm|帽子
+gorra|nf|鴨舌帽
+guante|nm|手套
+bufanda|nf|圍巾
+cinturón|nm|皮帶
+corbata|nf|領帶
+bolso|nm|手提包
+mochila|nf|背包
+cartera|nf|錢包
+reloj|nm|手錶、時鐘
+anillo|nm|戒指
+collar|nm|項鍊
+gafas|nf|眼鏡
+paraguas|nm|雨傘
+talla|nf|尺寸
+`,
+'顏色形狀':`
+color|nm|顏色
+rojo|a|紅色的
+azul|a|藍色的
+amarillo|a|黃色的
+verde|a|綠色的
+blanco|a|白色的
+negro|a|黑色的
+morado|a|紫色的
+rosa|a|粉紅色的
+gris|a|灰色的
+marrón|a|棕色的
+naranja|a|橘色的
+dorado|a|金色的
+claro|a|淺的、明亮的
+oscuro|a|深的、暗的
+círculo|nm|圓形
+cuadrado|nm|正方形
+triángulo|nm|三角形
+línea|nf|線
+punto|nm|點
+redondo|a|圓的
+recto|a|直的
+plano|a|平的
+`,
+'方位數量':`
+arriba|adv|上面
+abajo|adv|下面
+delante|adv|前面
+detrás|adv|後面
+dentro|adv|裡面
+fuera|adv|外面
+izquierda|nf|左邊
+derecha|nf|右邊
+centro|nm|中心
+medio|nm|中間
+lado|nm|旁邊
+norte|nm|北方
+sur|nm|南方
+este|nm|東方
+oeste|nm|西方
+mucho|adv|很多
+poco|adv|很少
+todo|pr|全部
+cada|pr|每個
+mitad|nf|一半
+cantidad|nf|數量
+suficiente|a|足夠的
+demasiado|adv|太多
+`,
+'數字':`
+cero|num|零
+uno|num|一
+dos|num|二
+tres|num|三
+cuatro|num|四
+cinco|num|五
+seis|num|六
+siete|num|七
+ocho|num|八
+nueve|num|九
+diez|num|十
+once|num|十一
+doce|num|十二
+veinte|num|二十
+treinta|num|三十
+cuarenta|num|四十
+cincuenta|num|五十
+cien|num|一百
+mil|num|一千
+millón|num|百萬
+primero|num|第一
+segundo|num|第二
+tercero|num|第三
+doble|num|雙倍
+número|nm|數字
+suma|nf|加總
+`,
+'職業身分':`
+médico|pm|醫生
+enfermero|pm|護理師
+maestro|pm|老師
+estudiante|pm|學生
+policía|pm|警察
+bombero|pm|消防員
+cocinero|pm|廚師
+periodista|pm|記者
+cantante|pm|歌手
+actor|pm|演員
+conductor|pm|司機
+abogado|pm|律師
+ingeniero|pm|工程師
+arquitecto|pm|建築師
+dentista|pm|牙醫
+agricultor|pm|農夫
+pescador|pm|漁夫
+mesero|pm|服務生
+vendedor|pm|銷售員
+cliente|pm|客戶
+dueño|pm|擁有者
+jefe|pm|老闆
+empleado|pm|員工
+escritor|pm|作家
+pintor|pm|畫家
+artista|pm|藝術家
+fotógrafo|pm|攝影師
+programador|pm|程式設計師
+`,
+'國家地名':`
+España|pn|西班牙
+México|pn|墨西哥
+Argentina|pn|阿根廷
+Colombia|pn|哥倫比亞
+Chile|pn|智利
+Perú|pn|秘魯
+Cuba|pn|古巴
+Venezuela|pn|委內瑞拉
+Estados Unidos|pn|美國
+Canadá|pn|加拿大
+Brasil|pn|巴西
+Francia|pn|法國
+Alemania|pn|德國
+Italia|pn|義大利
+Inglaterra|pn|英國
+Japón|pn|日本
+China|pn|中國
+Corea|pn|韓國
+Taiwán|pn|台灣
+Malasia|pn|馬來西亞
+Indonesia|pn|印尼
+Tailandia|pn|泰國
+Vietnam|pn|越南
+Singapur|pn|新加坡
+Australia|pn|澳洲
+Madrid|pn|馬德里
+Barcelona|pn|巴塞隆納
+Ciudad de México|pn|墨西哥城
+Buenos Aires|pn|布宜諾斯艾利斯
+Europa|pn|歐洲
+Asia|pn|亞洲
+América|pn|美洲
+`,
+'運動':`
+deporte|nm|運動
+fútbol|nm|足球
+baloncesto|nm|籃球
+béisbol|nm|棒球
+tenis|nm|網球
+natación|nf|游泳
+carrera|nf|賽跑
+ciclismo|nm|自行車運動
+senderismo|nm|健行
+golf|nm|高爾夫
+voleibol|nm|排球
+partido|nm|比賽
+equipo|nm|隊伍
+jugador|pm|選手
+entrenador|pm|教練
+campeón|pm|冠軍
+gol|nm|進球
+pelota|nf|球
+estadio|nm|體育場
+entrenar|v|訓練
+ganar|v|贏
+perder|v|輸
+correr|v|跑步
+nadar|v|游泳
+saltar|v|跳
+`,
+'旅遊':`
+viaje|nm|旅行
+turismo|nm|觀光
+turista|pm|遊客
+pasaporte|nm|護照
+visa|nf|簽證
+aeropuerto|nm|機場
+avión|nm|飛機
+vuelo|nm|航班
+billete|nm|票
+boleto|nm|票
+maleta|nf|行李箱
+equipaje|nm|行李
+hotel|nm|飯店
+reserva|nf|預訂
+habitación|nf|房間
+mapa|nm|地圖
+guía|pm|導遊
+playa|nf|海灘
+montaña|nf|山
+recuerdo|nm|紀念品
+itinerario|nm|行程
+llegada|nf|抵達
+salida|nf|出發、出口
+viajar|v|旅行
+reservar|v|預訂
+`,
+'購物':`
+tienda|nf|商店
+mercado|nm|市場
+supermercado|nm|超市
+precio|nm|價格
+descuento|nm|折扣
+oferta|nf|特價
+cuenta|nf|帳單
+recibo|nm|收據
+efectivo|nm|現金
+tarjeta|nf|卡片
+cajero|pm|收銀員
+bolsa|nf|袋子
+carrito|nm|購物車
+barato|a|便宜的
+caro|a|貴的
+comprar|v|買
+vender|v|賣
+pagar|v|付款
+devolver|v|退還
+regatear|v|討價還價
+gratis|a|免費的
+envío|nm|運送
+pedido|nm|訂單
+`,
+'家電科技':`
+televisión|nf|電視
+nevera|nf|冰箱
+lavadora|nf|洗衣機
+ventilador|nm|電風扇
+aire acondicionado|nm|冷氣
+ordenador|nm|電腦
+computadora|nf|電腦
+portátil|nm|筆記型電腦
+teléfono|nm|電話
+celular|nm|手機
+cámara|nf|相機
+cargador|nm|充電器
+batería|nf|電池
+pantalla|nf|螢幕
+teclado|nm|鍵盤
+ratón|nm|滑鼠
+auriculares|nm|耳機
+robot|nm|機器人
+tecnología|nf|科技
+inteligencia artificial|nf|人工智慧
+electricidad|nf|電
+enchufe|nm|插座
+`,
+'網路媒體':`
+internet|nm|網路
+wifi|nm|無線網路
+aplicación|nf|應用程式
+sitio web|nm|網站
+buscador|nm|搜尋引擎
+contraseña|nf|密碼
+cuenta de usuario|nf|帳號
+mensaje|nm|訊息
+correo electrónico|nm|電子郵件
+comentario|nm|留言
+seguidor|pm|追蹤者
+suscriptor|pm|訂閱者
+canal|nm|頻道
+vídeo|nm|影片
+transmisión|nf|直播
+noticia|nf|新聞
+periódico|nm|報紙
+anuncio|nm|廣告
+redes sociales|nf|社群媒體
+descargar|v|下載
+subir|v|上傳
+compartir|v|分享
+editar|v|剪輯、編輯
+grabar|v|錄製
+buscar|v|搜尋
+enlace|nm|連結
+`,
+'料理烹飪':`
+receta|nf|食譜
+cocina|nf|廚房、料理
+sartén|nf|平底鍋
+olla|nf|鍋子
+cuchillo|nm|刀
+cuchara|nf|湯匙
+tenedor|nm|叉子
+plato|nm|盤子
+vaso|nm|杯子
+taza|nf|茶杯
+sal|nf|鹽
+azúcar|nm|糖
+aceite|nm|油
+vinagre|nm|醋
+pimienta|nf|胡椒
+salsa|nf|醬汁
+sopa|nf|湯
+ensalada|nf|沙拉
+cocinar|v|烹飪
+freír|v|炸、煎
+hervir|v|煮
+hornear|v|烘烤
+asar|v|烤
+cortar|v|切
+mezclar|v|混合
+picante|a|辣的
+dulce|a|甜的
+salado|a|鹹的
+amargo|a|苦的
+ácido|a|酸的
+delicioso|a|美味的
+`,
+'節慶文化':`
+Navidad|nf|聖誕節
+Año Nuevo|nm|新年
+Semana Santa|nf|聖週
+cumpleaños|nm|生日
+boda|nf|婚禮
+fiesta|nf|節慶
+tradición|nf|傳統
+costumbre|nf|習俗
+cultura|nf|文化
+religión|nf|宗教
+iglesia|nf|教堂
+regalo|nm|禮物
+flamenco|nm|佛朗明哥
+tango|nm|探戈
+siesta|nf|午睡
+tapas|nf|小菜
+paella|nf|海鮮飯
+`,
+'擬聲擬態':`
+guau|adv|汪汪
+miau|adv|喵
+muu|adv|哞
+quiquiriquí|adv|喔喔
+pum|adv|砰
+zas|adv|啪
+tictac|adv|滴答
+achís|adv|哈啾
+ja ja|adv|哈哈
+brrr|adv|嗚（發抖）
+chas|adv|啪嚓
+glu glu|adv|咕嚕咕嚕
+`,
+'學科專業':`
+matemáticas|nf|數學
+ciencia|nf|科學
+física|nf|物理
+química|nf|化學
+biología|nf|生物
+historia|nf|歷史
+geografía|nf|地理
+economía|nf|經濟
+derecho|nm|法律
+medicina|nf|醫學
+filosofía|nf|哲學
+psicología|nf|心理學
+literatura|nf|文學
+ingeniería|nf|工程
+arquitectura|nf|建築
+estadística|nf|統計
+idioma|nm|語言
+gramática|nf|文法
+vocabulario|nm|詞彙
+pronunciación|nf|發音
+traducción|nf|翻譯
 `
 };
 
