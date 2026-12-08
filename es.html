@@ -230,8 +230,8 @@ function pickNum(o){
 
 <script>
 /* ================== 資料 ================== */
-const CATS=['日常生活','食物','家庭','時間','地點','身體','健康','自然','交通','教育','工作','商業','情感','娛樂','社會','蔬果農產','動物','服飾','顏色形狀','方位數量','數字','職業身分','國家地名','運動','旅遊','購物','家電科技','網路媒體','料理烹飪','節慶文化','擬聲擬態','學科專業'];
-const LEVEL={'日常生活':1,'食物':1,'家庭':1,'時間':1,'地點':1,'身體':2,'健康':2,'自然':2,'交通':2,'教育':2,'工作':3,'商業':2,'情感':2,'娛樂':2,'社會':3,'蔬果農產':2,'動物':1,'服飾':1,'顏色形狀':1,'方位數量':1,'數字':1,'職業身分':2,'國家地名':2,'運動':2,'旅遊':2,'購物':2,'家電科技':2,'網路媒體':3,'料理烹飪':2,'節慶文化':3,'擬聲擬態':3,'學科專業':3};
+const CATS=['日常生活','食物','家庭','時間','地點','身體','健康','自然','交通','教育','工作','商業','情感','娛樂','社會','蔬果農產','動物','服飾','顏色形狀','方位數量','數字','職業身分','國家地名','運動','旅遊','購物','家電科技','網路媒體','料理烹飪','節慶文化','擬聲擬態','學科專業','觀光客100句'];
+const LEVEL={'日常生活':1,'食物':1,'家庭':1,'時間':1,'地點':1,'身體':2,'健康':2,'自然':2,'交通':2,'教育':2,'工作':3,'商業':2,'情感':2,'娛樂':2,'社會':3,'蔬果農產':2,'動物':1,'服飾':1,'顏色形狀':1,'方位數量':1,'數字':1,'職業身分':2,'國家地名':2,'運動':2,'旅遊':2,'購物':2,'家電科技':2,'網路媒體':3,'料理烹飪':2,'節慶文化':3,'擬聲擬態':3,'學科專業':3,'觀光客100句':1};
 const LEVELZH=['','基礎','初級','中級'];
 const POS={nm:'n.m.',nf:'n.f.',pm:'n.m.',pf:'n.f.',pn:'n.prop.',v:'v.',vm:'v.',a:'adj.',ao:'adj.',ae:'adj.',aeo:'adj.',adv:'adv.',pr:'pron.',prep:'prep.',cj:'conj.',ph:'phr.',num:'num.'};
 const EL_F=new Set(['agua','alma','águila','hambre','arma','aula','hada','hacha','área','ave']);
@@ -1951,6 +1951,108 @@ gramática|nf|文法
 vocabulario|nm|詞彙
 pronunciación|nf|發音
 traducción|nf|翻譯
+`,
+'觀光客100句':`
+Buenos días.|ph|早安
+Hola.|ph|你好（白天）
+Buenas noches.|ph|晚安（晚上見面時）
+Gracias.|ph|謝謝
+De nada.|ph|不客氣
+Disculpe.|ph|不好意思、借過、麻煩一下
+Lo siento.|ph|對不起
+Mucho gusto. Soy de Taiwán.|ph|初次見面，我從台灣來。
+Encantado.|ph|幸會。
+Adiós.|ph|再見
+Sí / No|ph|是／不是
+No hay problema.|ph|沒問題、不用了
+No entiendo.|ph|我不懂
+No hablo español.|ph|我不會說西班牙文。
+¿Habla inglés?|ph|你會說英文嗎？
+Hable más despacio, por favor.|ph|請說慢一點。
+Repita, por favor.|ph|請再說一次。
+¿Qué es esto?|ph|這是什麼？
+¿Cuánto cuesta?|ph|多少錢？
+Por favor.|ph|麻煩你了。
+Un momento, por favor.|ph|請稍等一下。
+¡Ayúdeme, por favor!|ph|請幫幫我！
+Escríbalo en español, por favor.|ph|請用西班牙文寫給我。
+¿Tienen menú en chino?|ph|有中文菜單嗎？
+¿Dónde está el baño?|ph|廁所在哪裡？
+¿Dónde está la estación?|ph|車站在哪裡？
+¿Hay una tienda cerca de aquí?|ph|這附近有便利商店嗎？
+¿Dónde estoy?|ph|這裡是哪裡？
+Me he perdido.|ph|我迷路了。
+¿Puedo ir caminando?|ph|可以走路去嗎？
+¿Está lejos?|ph|很遠嗎？
+Quiero ir a esta dirección.|ph|我想去這個地址。
+Muéstremelo en el mapa, por favor.|ph|請用地圖告訴我。
+Siga recto.|ph|請直走。
+Gire a la derecha / izquierda.|ph|請右轉／左轉。
+¿Este tren va a Madrid?|ph|這班火車有到馬德里嗎？
+¿Dónde puedo comprar el billete?|ph|車票在哪裡買？
+¿A qué hora sale el próximo tren?|ph|下一班電車是幾點？
+¿Qué andén es?|ph|是幾號月台？
+¿Dónde hago el transbordo?|ph|要在哪裡轉車？
+Quiero recargar mi tarjeta.|ph|我想儲值交通卡。
+¿Dónde está la parada de taxis?|ph|計程車乘車處在哪裡？
+Al aeropuerto, por favor.|ph|請載我到機場。
+Pare aquí, por favor.|ph|請在這裡停車。
+¿Dónde está la parada de autobús?|ph|公車站在哪裡？
+El recibo, por favor.|ph|請給我收據。
+Somos dos.|ph|兩個人。
+No tengo reserva.|ph|我沒有預約。
+El menú, por favor.|ph|請給我菜單。
+¿Qué me recomienda?|ph|有什麼推薦的？
+Quiero esto, por favor.|ph|請給我這個。
+Agua, por favor.|ph|請給我水。
+Quisiera pedir.|ph|麻煩點餐。
+Sin picante, por favor.|ph|請不要弄辣。
+No como carne.|ph|我不能吃肉。
+Tengo alergia.|ph|我有過敏。
+La cuenta, por favor.|ph|麻煩結帳。
+¿Aceptan tarjeta?|ph|可以刷卡嗎？
+Estaba muy rico.|ph|非常好吃。
+Muchas gracias por la comida.|ph|謝謝招待。
+¿Puede ser para llevar?|ph|可以外帶嗎？
+Solo estoy mirando.|ph|我只是看看。
+¿Cuánto cuesta esto?|ph|這個多少錢？
+¿Puedo probármelo?|ph|可以試穿嗎？
+¿Tiene una talla más grande?|ph|有更大的尺寸嗎？
+¿Tiene algo más barato?|ph|有更便宜的嗎？
+¿Puedo pedir la devolución de impuestos?|ph|可以免稅嗎？
+Aquí está mi pasaporte.|ph|這是我的護照。
+Una bolsa, por favor.|ph|請給我袋子。
+Envuélvalo por separado, por favor.|ph|請分開包裝。
+Es para regalo, por favor.|ph|麻煩包成禮物。
+Me quedo con este.|ph|我要這個。
+Pago en efectivo.|ph|我付現金。
+Pago con tarjeta de crédito.|ph|我要刷信用卡。
+¿Puedo devolverlo?|ph|可以退貨嗎？
+Tengo una reserva.|ph|我是有預約的人。
+Quiero hacer el registro de entrada.|ph|麻煩辦理入住。
+¿A qué hora es la salida?|ph|幾點退房？
+¿Puede guardar mi equipaje?|ph|可以幫我寄放行李嗎？
+¿Cuál es la contraseña del wifi?|ph|請告訴我 Wi-Fi 密碼。
+El aire acondicionado no funciona.|ph|冷氣不能用。
+Una toalla más, por favor.|ph|請再給我一條毛巾。
+¿A qué hora empieza el desayuno?|ph|早餐幾點開始？
+Quiero ir al hospital.|ph|我想去醫院。
+Me siento mal.|ph|我不舒服。
+Me duele la cabeza.|ph|我頭痛。
+Me duele el estómago.|ph|我肚子痛。
+¿Tiene medicina?|ph|有藥嗎？
+Llame a una ambulancia, por favor.|ph|請叫救護車。
+Llame a la policía, por favor.|ph|請叫警察。
+Perdí mi cartera.|ph|我的錢包不見了。
+Me robaron el pasaporte.|ph|我的護照被偷了。
+¿Me presta su teléfono?|ph|請借我電話。
+¿Hay alguien que hable chino?|ph|有會說中文的人嗎？
+¿Puedo sacar una foto?|ph|可以拍照嗎？
+¿Me puede sacar una foto?|ph|可以幫我拍照嗎？
+¿Dónde puedo cambiar dinero?|ph|哪裡可以換錢？
+¿Cuánto cuesta la entrada?|ph|門票多少錢？
+Me encanta España.|ph|我超喜歡西班牙。
+¡Volveré!|ph|我還會再來！
 `
 };
 
@@ -2094,6 +2196,7 @@ function arts(w){
 }
 function artPhrase(w){const A=arts(w);return A?(A.d+' '+w.word):'';}
 function getSentences(w){
+  if(w.cat==='觀光客100句')return [{es:w.word,zh:w.zh}];
   if(SPECIAL[w.word])return SPECIAL[w.word].map(function(t){return{es:t[0],zh:t[1]};});
   const W=w.word,zh=firstZh(w.zh),A=arts(w);
   let r;
