@@ -191,14 +191,14 @@
 <div class="quiz-overlay" id="numOverlay" onclick="if(event.target===this)closeNum()">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(560px,94vw);max-height:90vh;overflow-y:auto;padding:20px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <b style="font-size:1.1rem;color:var(--accent)">🔢 韓語數字學習</b>
-      <button class="btn btn-ghost" onclick="closeNum()">✕</button>
+      <b style="font-size:1.1rem;color:var(--accent)">🔢 數字學習 <span style="font-weight:500;color:var(--muted)">숫자</span></b>
+      <span style="cursor:pointer;color:var(--muted)" onclick="closeNum()">✕ 離開</span>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-      <button class="cat-tab active" onclick="numTab('conv',this)">數字轉換</button>
+      <button class="cat-tab active" onclick="numTab('conv',this)">轉換器</button>
       <button class="cat-tab" onclick="numTab('sino',this)">漢字數詞</button>
       <button class="cat-tab" onclick="numTab('native',this)">固有數詞</button>
-      <button class="cat-tab" onclick="numTab('prac',this)">練習</button>
+      <button class="cat-tab" onclick="numTab('prac',this)">聽力練習</button>
     </div>
     <div id="numBody"></div>
   </div>
@@ -242,12 +242,25 @@ function convNum(){
   if(n>=1&&n<=99)h+=`<div style="font-size:0.8rem;margin-top:10px">固有數詞</div>`+numRow('',toNative(n,false),'')+`<div style="font-size:0.8rem;margin-top:10px">固有數詞（接量詞）</div>`+numRow('',toNative(n,true),'');
   o.innerHTML=h;
 }
+let pracOk=0,pracNg=0,pracN=0,pracT='',pracLock=false;
+function pracGen(){const nat=Math.random()<0.5;if(nat){const n=1+Math.floor(Math.random()*99);return{n:n,t:toNative(n,false),max:99};}const n=1+Math.floor(Math.random()*(Math.random()<0.5?99:999));return{n:n,t:toSino(n),max:999};}
 function newPrac(){
-  const kind=Math.random()<0.5?'sino':'native';
-  const n=kind==='native'?1+Math.floor(Math.random()*99):1+Math.floor(Math.random()*(Math.random()<0.5?999:99999));
-  pracAns=kind==='native'?toNative(n,false):toSino(n);
-  pracQ=n.toLocaleString();
-  document.getElementById('numBody').innerHTML=`<div style="text-align:center;padding:10px 0"><div style="font-size:0.8rem;color:var(--muted)">${kind==='native'?'固有數詞':'漢字數詞'}</div><div style="font-size:2.6rem;font-weight:700;margin:8px 0">${pracQ}</div><div id="pracAns" style="min-height:2.4rem;font-size:1.5rem;color:var(--accent)"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="document.getElementById('pracAns').textContent=pracAns;spk(pracAns)">顯示答案＋發音</button><button class="btn btn-primary" onclick="newPrac()">下一題</button></div></div>`;
+  pracLock=false;
+  const g=pracGen();pracN=g.n;pracT=g.t;
+  const set=new Set([pracN]);
+  while(set.size<4){const d=Math.max(1,pracN+Math.floor((Math.random()-0.5)*(pracN>99?120:30)));if(d!==pracN&&d<=g.max)set.add(d);}
+  const opts=[...set].sort(()=>Math.random()-0.5);
+  document.getElementById('numBody').innerHTML=`<div style="text-align:center"><div style="color:var(--muted);margin-bottom:12px">聽發音，選出正確數字</div><button class="btn btn-primary" onclick="spk(pracT)">🔊 再聽一次</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">${opts.map(o=>`<button class="btn" id="po${o}" style="padding:18px 0;font-size:1.3rem" onclick="pickNum(${o})">${o.toLocaleString()}</button>`).join('')}</div><div id="pracScore" style="margin-top:16px">✅ ${pracOk} &nbsp;&nbsp; ❌ ${pracNg}</div></div>`;
+  spk(pracT);
+}
+function pickNum(o){
+  if(pracLock)return;pracLock=true;
+  const ok=o===pracN;
+  if(ok)pracOk++;else pracNg++;
+  document.getElementById('po'+o).style.background=ok?'#27ae60':'#c0392b';
+  if(!ok){const c=document.getElementById('po'+pracN);if(c)c.style.background='#27ae60';}
+  document.getElementById('pracScore').innerHTML=`✅ ${pracOk} &nbsp;&nbsp; ❌ ${pracNg}<div style="margin-top:8px;color:var(--muted)">${pracN} = ${pracT}</div>`;
+  setTimeout(newPrac,1400);
 }
 </script>
 
